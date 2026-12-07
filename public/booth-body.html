@@ -229,8 +229,9 @@ input[type=text],select{width:100%;border:2px solid var(--ink);background:#FBFBF
 }
 @media (max-width:380px){.paylist{grid-template-columns:1fr}}
 @media (max-width:430px){.tools .grid2{grid-template-columns:1fr}}
-.perks{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px}
-.perks li::before{content:"";display:inline-block;width:7px;height:7px;border:2px solid var(--ink);border-radius:2px;margin-right:9px;vertical-align:1px}
+.perks{margin:0;padding:0;list-style:none;counter-reset:pk;display:grid;gap:4px;font-size:14px}
+.perks li{counter-increment:pk}
+.perks li::before{content:counter(pk) ".";display:inline-block;min-width:1.4em;font-weight:700}
 .plans{display:grid;gap:10px;margin-top:4px}
 .plan{position:relative;border:2px solid #CFCFC8;border-radius:12px;background:var(--card);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
 .plan[aria-pressed="true"]{border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
@@ -331,6 +332,7 @@ body.kiosk #langBtn{font-size:16px;padding:6px 14px}
 #payGo,#liveGo{width:100%}
 #payModal .label2,#liveTap{font-size:14px;color:var(--ink);font-weight:700}
 @keyframes spin{to{transform:rotate(360deg)}}
+#receipt{display:none!important}
 @keyframes nudge{0%,100%{transform:none}50%{transform:translateY(-4px)}}
 .nudge{animation:nudge 1s ease-in-out 3}
 @media (prefers-reduced-motion:reduce){.nudge{animation:none}}
@@ -382,7 +384,7 @@ body.kiosk #langBtn{font-size:16px;padding:6px 14px}
     </div>
   </div>
   <p class="eventban" id="eventBan" hidden></p>
-  <div class="quick"><button class="btn yel" id="quickBtn" type="button" data-i18n="quick">Quick start</button></div>
+  <div class="quick" hidden><button class="btn yel" id="quickBtn" type="button" data-i18n="quick">Quick start</button></div>
   <p class="door-value" data-i18n="doorValue"></p>
 </section>
 
@@ -515,7 +517,6 @@ body.kiosk #langBtn{font-size:16px;padding:6px 14px}
       <div class="pending" id="pendingBox" hidden><p id="pendingTxt"></p><button class="btn small" id="pendingRetry" type="button" data-i18n="checkAgain">Check again</button></div>
       <div class="unlock" id="lockedBar">
         <p class="lock-h" data-i18n="lockH"></p>
-        <p class="lock" id="lockNote" data-i18n="lockNote"></p>
         <button class="btn bigsave" id="payBtn" type="button">Pay HK$10 for HD</button>
       </div>
       <div class="savebar" id="paidBar" hidden>
@@ -576,8 +577,8 @@ body.kiosk #langBtn{font-size:16px;padding:6px 14px}
 <div class="modal sheet" id="payModal" role="dialog" aria-modal="true" hidden>
   <div class="card">
     <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 data-i18n="payTitle"></h3><button class="x" id="payX" type="button" aria-label="Close" data-i18n-aria="close">×</button></div>
-    <div class="compare"><figure><canvas id="cmpA"></canvas><figcaption data-i18n="cmpNow"></figcaption></figure><span class="to" aria-hidden="true">→</span><figure><canvas id="cmpB"></canvas><figcaption data-i18n="cmpAfter"></figcaption></figure></div>
-    <ul class="perks"><li data-i18n="perk1"></li><li data-i18n="perk2"></li><li data-i18n="perk3"></li></ul>
+    <div class="compare"><figure><canvas id="cmpA"></canvas></figure><span class="to" aria-hidden="true">→</span><figure><canvas id="cmpB"></canvas></figure></div>
+    <ol class="perks"><li data-i18n="perk1"></li><li data-i18n="perk2"></li><li data-i18n="perk3"></li></ol>
     <div class="plans" id="planList"></div>
     <div class="label2" data-i18n="howPay"></div>
     <div class="paylist" id="payList"></div>
@@ -591,7 +592,6 @@ body.kiosk #langBtn{font-size:16px;padding:6px 14px}
 <div class="modal sheet" id="leaveModal" role="dialog" aria-modal="true" hidden>
   <div class="card">
     <h3 data-i18n="leaveTitle"></h3>
-    <p class="lead" data-i18n="leaveLead"></p>
     <button class="btn bigsave" id="leaveKeep" type="button"></button>
     <button class="btn" id="leaveGo" type="button" data-i18n="leaveGo"></button>
   </div>
@@ -617,7 +617,6 @@ body.kiosk #langBtn{font-size:16px;padding:6px 14px}
 <div class="modal sheet" id="liveModal" role="dialog" aria-modal="true" hidden>
   <div class="card">
     <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 data-i18n="liveTitle"></h3><button class="x" id="liveX" type="button" aria-label="Close" data-i18n-aria="close">×</button></div>
-    <p class="lead" data-i18n="liveLead"></p>
     <div class="label2" id="liveTap"></div>
     <div class="paylist" id="liveMethods"></div>
     <div class="testnote" id="liveTest" data-i18n="testNote"></div>
@@ -634,7 +633,7 @@ body.kiosk #langBtn{font-size:16px;padding:6px 14px}
   <button class="btn" id="orderClose" type="button" data-i18n="close">Close</button>
 </div></div>
 <div class="modal" id="docModal" role="dialog" aria-modal="true" hidden><div class="card doc"><div id="docBody"></div><button class="btn" id="docClose" type="button" data-i18n="close">Close</button></div></div>
-<div class="modal" id="mineModal" role="dialog" aria-modal="true" hidden><div class="card"><h3 data-i18n="mine"></h3><p class="lead" data-i18n="mineLead"></p><div class="mine" id="mineList"></div><button class="btn" id="mineClose" type="button" data-i18n="close">Close</button></div></div>
+<div class="modal" id="mineModal" role="dialog" aria-modal="true" hidden><div class="card"><h3 data-i18n="mine"></h3><div class="mine" id="mineList"></div><button class="btn" id="mineClose" type="button" data-i18n="close">Close</button></div></div>
 <div class="mbar" id="mbar" hidden><button class="btn bigsave" id="mbarBtn" type="button"></button></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -694,7 +693,7 @@ const I18N={
  refundText:[(id,a,d)=>`Refund request\nOrder: ${id}\nAmount: ${a}\nDate: ${d}\nReason: `,(id,a,d)=>`退款申請\n訂單：${id}\n金額：${a}\n日期：${d}\n原因：`],
  liveTitle:['Add a Live strip','加購動態相條'],liveLead:['A 6-second video of your strip: each photo pops in turn. Made for Instagram Story and Reels.','6 秒短片，相片逐張彈出，啱放 IG 限時動態同 Reels。'],
  liveMaking:[s=>`Making your video… ${s}s`,s=>`製作緊短片… ${s} 秒`],liveDone:['Live strip saved','動態相條已儲存'],liveUnsupported:['This browser can’t make videos. Try the latest Chrome or Safari.','呢個瀏覽器做唔到短片，請用最新版 Chrome 或 Safari。'],
- thanksH:['Kept. It’s in My strips too.','保存咗，「我的相條」都有一份。'],
+ thanksH:['Kept.','保存咗。'],
  again:['Shoot another strip','再影一輯'],againCredits:[n=>`Shoot another · ${n} credit${n===1?'':'s'} left`,n=>`再影一輯 · 尚餘 ${n} 個額度`],againPass:[h=>`Shoot another · pass: ${h}h left`,h=>`再影一輯 · 通行證尚餘 ${h} 小時`],
  shareSite:['Send to a friend','傳畀朋友'],shareText:['I made a photo strip at Momentum Booth — try it:','我喺 Momentum Booth 影咗相條，你都試吓：'],linkCopied:['Link copied — paste it in a chat','已複製連結，貼去對話就得'],
  getReady:['get ready…','準備…'],smile:['smile!','笑！'],
@@ -1115,9 +1114,10 @@ const stage=document.createElement('canvas');stage.id='stage';stage.setAttribute
 let base=null,baseKey='';
 function draw(){
   const key=JSON.stringify([S.layout,S.theme,S.shape,S.filter,S.intensity,S.grain,S.vignette,S.caption,S.font,S.showDate,S.photos.map(p=>p&&p.id)]);
-  if(key!==baseKey){baseKey=key;base=renderBase(1)}
+  const sc=S.fast?.4:1,k2=key+'|'+sc;
+  if(k2!==baseKey){baseKey=k2;base=renderBase(sc)}
   if(stage.width!==L.W||stage.height!==L.H){stage.width=L.W;stage.height=L.H}
-  sctx.clearRect(0,0,L.W,L.H);sctx.drawImage(base,0,0);S.stickers.forEach(s=>drawSticker(sctx,s));
+  sctx.clearRect(0,0,L.W,L.H);sctx.drawImage(base,0,0,L.W,L.H);S.stickers.forEach(s=>drawSticker(sctx,s));
   const s=S.stickers[S.selSticker];
   if(s&&S.scr==='done'){const m=stickerMetrics(sctx,s);sctx.save();sctx.translate(s.x,s.y);sctx.rotate(s.r*Math.PI/180);sctx.setLineDash([8,6]);sctx.lineWidth=3;sctx.strokeStyle='#E5484D';sctx.strokeRect(-m.w/2-8,-m.h/2-8,m.w+16,m.h+16);sctx.restore()}
   if(!S.paid)drawWatermark(sctx,L);
@@ -1141,9 +1141,13 @@ function syncLabels(){
 
 /* ---------- chips ---------- */
 function chip(kind,val,cls,children,label,sub){const b=document.createElement('button');b.type='button';b.className='chip '+(cls||'');b.dataset.kind=kind;b.dataset.val=val;children.forEach(ch=>b.append(ch));const t=document.createElement('span');t.textContent=label;b.append(t);if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=()=>pick(kind,val);return b}
+let fastT=null,rafOn=false;
+function liveDraw(){S.fast=true;if(!rafOn){rafOn=true;requestAnimationFrame(()=>{rafOn=false;draw()})}
+  clearTimeout(fastT);fastT=setTimeout(()=>{S.fast=false;draw()},220)}
 function pick(kind,val){
   S[kind]=val;
   if(kind==='filter'&&!MONO.has(val))S.lastColor=val;
+  if(kind==='filter'&&S.scr==='done'){syncLabels();liveDraw();persist();return}
   if(kind==='layout'||kind==='theme')setLayout();
   if(kind==='theme'&&!S.capTouched)$('#caption').value=capText(themeDef());
   if((kind==='layout'||kind==='shape')&&!S.gridsDirty)buildThemeGrid();
@@ -1307,9 +1311,9 @@ const cap=$('#caption');cap.value=capText(themeDef());cap.oninput=()=>{S.caption
 const fs=$('#fontSel');fs.value=S.font;fs.onchange=()=>{S.font=fs.value;draw();persist()};
 const sd=$('#showDate');sd.checked=S.showDate;sd.onchange=()=>{S.showDate=sd.checked;draw();persist()};
 const it=$('#intensity');it.value=S.intensity;$('#intOut').textContent=S.intensity+'%';
-let itT;it.oninput=()=>{S.intensity=+it.value;$('#intOut').textContent=it.value+'%';clearTimeout(itT);itT=setTimeout(()=>{draw();persist()},60)};
-$('#grain').checked=S.grain;$('#grain').onchange=e=>{S.grain=e.target.checked;draw();persist()};
-$('#vignette').checked=S.vignette;$('#vignette').onchange=e=>{S.vignette=e.target.checked;draw();persist()};
+it.oninput=()=>{S.intensity=+it.value;$('#intOut').textContent=it.value+'%';liveDraw()};it.onchange=()=>persist();
+$('#grain').checked=S.grain;$('#grain').onchange=e=>{S.grain=e.target.checked;liveDraw();persist()};
+$('#vignette').checked=S.vignette;$('#vignette').onchange=e=>{S.vignette=e.target.checked;liveDraw();persist()};
 
 /* ---------- save ---------- */
 let downloads=null;

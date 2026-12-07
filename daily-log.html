@@ -38,6 +38,54 @@ code{font-size:13px;background:var(--paper);padding:1px 5px;border-radius:4px;ov
   <p>每日自動改良記錄。最新一日喺最上面。網站預覽：<a href="https://claude.ai/artifact/FBUExKFGGknmWxQA3bxfZA">Momentum Booth</a></p>
 </header>
 
+<section class="day" id="d-2026-12-07f">
+  <h2>12 月 7 日（第六輪）· 即時調色、刪補充字</h2>
+  <div class="when">2026-12-07</div>
+
+  <h3>今日做咗</h3>
+  <ul>
+    <li><span class="tag ok">調色</span><b>「調整色調」改為即時：</b>撳濾鏡或者拖強度時，會先即刻顯示低解像度預覽，停手 0.2 秒後再換成高清。喺模擬手機速度下量度：
+      <ul>
+        <li>拖強度：每一步由約 0.22 秒以上縮短到約 0.08 秒。</li>
+        <li>魚眼：由約 0.3 秒縮短到約 0.13 秒。</li>
+      </ul></li>
+    <li><span class="tag ok">設計</span><b>刪走補充字：</b>拎走訂單編號同「已存入我的相條」嗰行、付款前嘅水印說明、短片說明、「我的相條」說明、離開提示嘅說明、前後對比圖下面嘅標籤。感謝字改為「保存咗。」。</li>
+    <li><span class="tag ok">設計</span>付款畫面三個好處改為 1. 2. 3.，唔再似空白剔格。</li>
+    <li><span class="tag ok">流程</span>拎走門口嘅 Quick start，所有人都要經揀相框、揀版面、影相。</li>
+  </ul>
+  <h3 class="need">保留咗嘅一句</h3>
+  <ul>
+    <li><span class="tag wait">法律</span>付款掣下面「付款即表示同意條款同退款政策」保留咗。呢句係網上收款常見嘅同意聲明，建議保留；如果你都想拎走，話我知。</li>
+  </ul>
+</section>
+
+<section class="day" id="d-2026-12-07e">
+  <h2>12 月 7 日（第五輪）· 先揀再付款、上線準備開始</h2>
+  <div class="when">2026-12-07</div>
+
+  <h3>今日做咗</h3>
+  <ul>
+    <li><span class="tag ok">設計</span>拎走揀相框頁嘅 1-2-3 教學框，同埋版面下面嘅淺色補充字（例如「Strip · 4 shots」）。</li>
+    <li><span class="tag ok">收錢</span><b>先揀付款方式，再撳付款：</b>撳 logo 只係揀選；揀好之後，下面嘅大掣會變成「Pay HK$10 with FPS」，撳咗先跳去付款頁。加購短片都一樣。</li>
+    <li><span class="tag ok">上線</span><b>專案準備好放上 GitHub 同 Vercel：</b>
+      <ul>
+        <li>加咗 Vercel 設定，包括上線時自動產生網站首頁、只准自己網站用鏡頭、基本安全設定。</li>
+        <li>加咗環境變數範本，同埋一份中文上線步驟（<code>LAUNCH.md</code>）。</li>
+        <li>喺本機建立咗第一個 git 紀錄。</li>
+      </ul></li>
+    <li><span class="tag ok">檢查</span>全部流程同無障礙檢查通過。</li>
+  </ul>
+
+  <h3 class="need">需要你做（上線）</h3>
+  <ul>
+    <li><span class="tag wait">GitHub</span>開一個 Private repo（例如 momentum-booth，入面唔好加檔案）；喺 claude.ai/connect-github 連接 GitHub 並將 Claude App 裝喺呢個 repo；話我知 repo 名。呢個環境而家冇 GitHub 權限（token 無效），所以我推唔到上去。</li>
+    <li><span class="tag wait">Vercel</span>用 GitHub 登入 vercel.com，匯入 repo，撳 Deploy。</li>
+    <li><span class="tag wait">網址</span>買域名，喺 Vercel 加入。</li>
+    <li><span class="tag wait">收款</span>申請商戶帳戶，key 只填入 Vercel，唔好貼喺對話。</li>
+    <li><span class="tag wait">示範相</span>你有權使用嘅真人相（已記低為候補）。</li>
+  </ul>
+</section>
+
 <section class="day" id="d-2026-12-07d">
   <h2>12 月 7 日（第四輪）· 改做逐輯付款、全部官方 logo</h2>
   <div class="when">2026-12-07</div>
