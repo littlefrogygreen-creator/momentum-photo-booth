@@ -1574,7 +1574,7 @@ function storyDoodles(x,W,H,strip,brand,ink,seed){
   // a few accents that sit on the strip's corners, like stickers
   [[strip.x+strip.w,strip.y,'twinkle',70],[strip.x,strip.y+strip.h,'heart',62]].forEach(([px,py,k,sz])=>{draw1(k,px+(r()-.5)*14,py+(r()-.5)*14,sz,(r()-.5)*.6);placed.push([px,py,sz])});
   let n=0,tries=0;
-  while(n<52&&tries<6000){tries++;
+  while(n<34&&tries<6000){tries++;
     const u=r(),sz=u<.58?14+r()*16:u<.9?32+r()*26:64+r()*36;
     let px,py;
     if(r()<.45){ // hug the strip
@@ -1588,7 +1588,7 @@ function storyDoodles(x,W,H,strip,brand,ink,seed){
     if(placed.some(([qx,qy,qs])=>Math.hypot(px-qx,py-qy)<(sz+qs)*.62+16))continue;
     placed.push([px,py,sz]);draw1(kinds[Math.floor(r()*kinds.length)],px,py,sz,(r()-.5)*1.2);n++}
   // tiny dots scattered for depth
-  for(let k=0,t=0;k<26&&t<2000;t++){const px=r()*W,py=r()*H;if(hit(px,py,10,strip)||hit(px,py,10,brand)||placed.some(([qx,qy,qs])=>Math.hypot(px-qx,py-qy)<qs*.6+14))continue;dot(x,px,py,2.5+r()*3);k++}
+  for(let k=0,t=0;k<17&&t<2000;t++){const px=r()*W,py=r()*H;if(hit(px,py,10,strip)||hit(px,py,10,brand)||placed.some(([qx,qy,qs])=>Math.hypot(px-qx,py-qy)<qs*.6+14))continue;dot(x,px,py,2.5+r()*3);k++}
   x.restore();
 }
 function storyCanvas(strip,ink='#1D1D1B',seed=7){
