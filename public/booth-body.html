@@ -1114,7 +1114,7 @@ function renderBase(scale,o={}){
     const pi=r.pi??i;
     if(th.before)th.before(x,r,Lx,i);
     x.save();shapePath(x,r,shape);x.clip();
-    if(o.fill){x.fillStyle=typeof o.fill==='function'?o.fill(pi):o.fill;x.fillRect(r.x,r.y,r.w,r.h)}
+    if(o.fill||o.plain){const v=o.fill||o.plain;x.fillStyle=typeof v==='function'?v(pi):v;x.fillRect(r.x,r.y,r.w,r.h)}
     else{const p=photos[pi];if(p)x.drawImage(processed(p,r.w,r.h,scale,F),r.x,r.y,r.w,r.h);else emptySlot(x,r,pi,th)}
     x.restore();
     if(shape==='rect'){if(th.frame)th.frame(x,r,Lx,i)}
@@ -1136,14 +1136,15 @@ function drawSticker(c,s){
 const stage=document.createElement('canvas');stage.id='stage';stage.setAttribute('aria-label','Photo strip preview');const sctx=stage.getContext('2d');
 let base=null,baseKey='';
 function draw(){
-  const key=JSON.stringify([S.layout,S.theme,S.shape,S.filter,S.intensity,S.grain,S.vignette,S.caption,S.font,S.showDate,S.photos.map(p=>p&&p.id)]);
+  const plain=S.scr==='layout'?slotTone(themeDef()):null;
+  const key=JSON.stringify([plain,S.layout,S.theme,S.shape,S.filter,S.intensity,S.grain,S.vignette,S.caption,S.font,S.showDate,S.photos.map(p=>p&&p.id)]);
   const sc=S.fast?.4:1,k2=key+'|'+sc;
-  if(k2!==baseKey){baseKey=k2;base=renderBase(sc)}
+  if(k2!==baseKey){baseKey=k2;base=renderBase(sc,plain?{plain}:{})}
   if(stage.width!==L.W||stage.height!==L.H){stage.width=L.W;stage.height=L.H}
   sctx.clearRect(0,0,L.W,L.H);sctx.drawImage(base,0,0,L.W,L.H);S.stickers.forEach(s=>drawSticker(sctx,s));
   const s=S.stickers[S.selSticker];
   if(s&&S.scr==='done'){const m=stickerMetrics(sctx,s);sctx.save();sctx.translate(s.x,s.y);sctx.rotate(s.r*Math.PI/180);sctx.setLineDash([8,6]);sctx.lineWidth=3;sctx.strokeStyle='#E5484D';sctx.strokeRect(-m.w/2-8,-m.h/2-8,m.w+16,m.h+16);sctx.restore()}
-  if(!S.paid)drawWatermark(sctx,L);
+  if(!S.paid&&!plain)drawWatermark(sctx,L);
   syncLabels();
 }
 /* Unpaid previews always carry a watermark; the clean version is generated only after payment. */
