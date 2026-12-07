@@ -31,13 +31,16 @@ button{cursor:pointer;background:none}
 .back svg{width:44px;height:30px}
 .brand{font-family:"Jost",var(--f-body);font-weight:500;font-size:20px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
 @media (max-width:560px){.brand{font-size:15px}}
+.bar{min-width:0}.brand{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.back,.langbtn,.help{flex:none}
+@media (max-width:360px){.bar{gap:8px}.brand{font-size:12px;letter-spacing:.08em}.back svg{width:36px}.langbtn{padding:4px 8px}}
+html:has(body.has-mbar){scroll-padding-bottom:110px}
 .progress{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
 .progress span{padding:3px 12px;border:1.5px solid #C9C9C2;border-radius:999px;background:var(--card);white-space:nowrap}
 .progress span.on{color:var(--paper);background:var(--ink);border-color:var(--ink);font-weight:600}
 .progress i{width:14px;height:1.5px;background:#BDBDB5;display:block}
 .langbtn{border:2px solid var(--ink);border-radius:var(--wob);padding:4px 12px;font-weight:700;font-size:14px;flex:none}
 .help{border:2px solid var(--ink);width:38px;height:38px;border-radius:50%;font-family:var(--f-hand);font-size:24px;font-weight:700;line-height:1;flex:none}
-@media (max-width:560px){.progress{display:none}.langbtn{margin-left:auto}}
+@media (max-width:900px){.progress{display:none}.langbtn{margin-left:auto}}
 
 .scr{max-width:1100px;margin:0 auto}
 .hand{font-family:var(--f-hand)}
@@ -724,7 +727,7 @@ const I18N={
  hostLead:['Guests scan a QR poster and shoot on their own phones. You can treat them to their first strip, then print the poster.','參加者掃 QR 海報，用自己手機影相。你可以請佢哋影第一輯，然後印海報。'],
  hEvent:['Event name','活動名稱'],hCode:['Event code (host pays for strips)','活動代碼（由主辦方請客）'],hLink:['Booth link','相機網址'],hDownload:['Download poster','下載海報'],
  doorValue:['Try every frame free · pay only for the strip you keep','所有相框免費試 · 只為想保存嘅相片付款'],
- perk1:['HD strip, print-ready, no watermark','高清無水印相片，可直接沖印'],perk2:['Instagram Story version included','附送 IG 限時動態尺寸'],perk3:['Saved in “My strips” to download again any time','存入「我的相片」，隨時再下載'],
+ perk1:['HD strip, print-ready, no watermark','高清無水印相片，可直接沖印'],perk2:['Instagram Story version included','附送 IG 限時動態尺寸'],perk3:['Kept in “My strips” on this phone for 7 days','喺呢部手機「我的相片」保留 7 日'],
  howPay:['Pay with','付款方式'],
  plan_single:['1 strip','1 輯'],plan_single_sub:['Just this strip','只解鎖呢一輯'],
  plan_pack3:['3 strips','3 輯套票'],plan_pack3_sub:[p=>`${p} each · reshoots or friends, never expires`,p=>`每輯 ${p} · 重影或者朋友用，冇到期日`],
@@ -1169,7 +1172,7 @@ function buildFilterGrid(){const box=$('#filterGrid');box.innerHTML='';const p=S
 /* ---------- door ---------- */
 function buildGrids(){buildThemeGrid();buildLayoutGrid();buildShapeGrid();buildFilterGrid();S.gridsDirty=false}
 function buildDoor(rot=0){
-  const box=$('#doorStrips');box.innerHTML='';const rec=S.kiosk?[]:store.get('recent',[]);
+  const box=$('#doorStrips');box.innerHTML='';const rec=[];
   if(rec.length){rec.slice(0,4).forEach(src=>{const im=new Image();im.src=src;im.alt=t('recentAlt');box.append(im)});$('#noteTxt').innerHTML=t('noteRecent');return}
   $('#noteTxt').innerHTML=t('noteDemo');const Ls=strip(4,{});const combos=[['roseCrayon','rect','none'],['classicBW','rect','bw'],['filmSketch','rect','none'],['milkTea','rect','none']];
   const n=window.innerWidth<640?3:4;
@@ -1325,7 +1328,9 @@ $('#vignette').checked=S.vignette;$('#vignette').onchange=e=>{S.vignette=e.targe
 /* ---------- save ---------- */
 let downloads=null;
 if(window.claude?.use)window.claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
-function remember(c){try{const t=document.createElement('canvas');const h=300,w=Math.round(c.width*h/c.height);t.width=w;t.height=h;t.getContext('2d').drawImage(c,0,0,w,h);const rec=store.get('recent',[]);rec.unshift(t.toDataURL('image/jpeg',.7));store.set('recent',rec.slice(0,4));buildDoor()}catch(e){}}
+// No thumbnails of guests' photos are kept for the door window.
+function remember(){}
+try{localStorage.removeItem('gege:recent')}catch(e){}
 /* ---------- revenue: plans, credits, orders, receipts ----------
    Demo mode keeps entitlements in this browser only. In live mode the server owns prices, promo codes
    and entitlements; the browser only sends {plan, method, promo} and receives a checkout URL. */
@@ -1424,6 +1429,7 @@ window.addEventListener('beforeunload',e=>{if(S.scr==='done'&&!S.paid&&realCount
 const IDB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{try{const r=indexedDB.open('momentum',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('strips'))d.createObjectStore('strips',{keyPath:'id'});if(!d.objectStoreNames.contains('session'))d.createObjectStore('session',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))},
   async put(v,st='strips'){const d=await this.open();return new Promise((res,rej)=>{const tx=d.transaction(st,'readwrite');tx.objectStore(st).put(v);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})},
   async get(id,st='strips'){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction(st).objectStore(st).get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+  async del(id,st='strips'){const d=await this.open();return new Promise((res,rej)=>{const tx=d.transaction(st,'readwrite');tx.objectStore(st).delete(id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})},
   async all(st='strips'){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction(st).objectStore(st).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}};
 async function keepStrip(){
   if(!S.paid)return;try{await document.fonts.ready;const c=finalStrip();const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
@@ -1460,12 +1466,12 @@ const DOCS={
 <h4>6. 責任</h4><p>服務按現狀提供。任何一次購買，我哋嘅總責任以你所付金額為上限。</p>
 <h4>7. 適用法律</h4><p>本條款受香港特別行政區法律管轄。</p>`],
  privacy:[`<h3>Privacy Policy</h3><p class="lead">Last updated: [date]</p>
-<h4>Photos</h4><p>Photos are taken and edited in your browser. They are not uploaded to our servers. Strips you pay for are saved on your own device so you can download them again.</p>
+<h4>Photos</h4><p>Photos are taken and edited in your browser. They are not uploaded to our servers. Photos you pay for are kept only on your own phone for up to 7 days (the latest 5), then deleted automatically.</p>
 <h4>Payments</h4><p>When you pay, our payment provider receives the details needed to process the payment. We receive an order number, the amount, the payment method type and the time.</p>
 <h4>On your device</h4><p>We store your language, frame choices, credits and purchased strips in your browser’s storage. Clearing your browser data removes them.</p>
 <h4>Contact</h4><p>Questions or requests about your data: <span class="ph">[support email]</span>.</p>`,
 `<h3>私隱政策</h3><p class="lead">最後更新：[日期]</p>
-<h4>相片</h4><p>影相同編輯全部喺你嘅瀏覽器入面進行，唔會上載到我哋嘅伺服器。已付款嘅相片會存喺你自己部機，方便你再下載。</p>
+<h4>相片</h4><p>影相同編輯全部喺你嘅瀏覽器入面進行，唔會上載到我哋嘅伺服器。已付款嘅相片只會存喺你自己部手機，最多保留最新 5 張、7 日，之後自動刪除。</p>
 <h4>付款</h4><p>付款時，支付平台會收到處理付款所需嘅資料。我哋只會收到訂單編號、金額、付款方式類別同時間。</p>
 <h4>你部機上面</h4><p>我哋會喺瀏覽器儲存你嘅語言、相框選擇、額度同已購買嘅相片。清除瀏覽器資料就會刪除。</p>
 <h4>聯絡</h4><p>有關個人資料嘅查詢：<span class="ph">[客服電郵]</span>。</p>`],
@@ -1473,12 +1479,12 @@ const DOCS={
 <h4>We refund in full if</h4><ul><li>you were charged but the strip didn’t unlock, and we can’t fix it within 3 business days;</li><li>you were charged twice for the same order;</li><li>you bought a Live strip video and your device couldn’t create it;</li></ul>
 <h4>We can’t refund</h4><ul><li>a strip that was unlocked and downloaded, because it is a digital item delivered instantly;</li></ul>
 <h4>How to ask</h4><p>Email <span class="ph">[support email]</span> within 7 days with your order number (shown on your receipt and in “My strips”). We reply within 2 business days. Approved refunds go back to the original payment method; how long it takes to arrive depends on the payment provider, usually 5–10 business days.</p>
-<h4>Lost your photo?</h4><p>Open “My strips” at the bottom of the page on the same device to download it again for free.</p>`,
+<h4>Lost your photo?</h4><p>Within 7 days, open “My strips” at the bottom of the page on the same phone to download it again for free.</p>`,
 `<h3>退款政策</h3><p class="lead">最後更新：[日期]</p>
 <h4>以下情況全數退款</h4><ul><li>已扣款但相片冇解鎖，而我哋喺 3 個工作天內未能解決；</li><li>同一張訂單被重複扣款；</li><li>購買咗動態相片短片，但你部機未能製作出嚟；</li></ul>
 <h4>以下情況不設退款</h4><ul><li>已解鎖並下載嘅相片（數碼產品即時交付）；</li></ul>
 <h4>點樣申請</h4><p>請於 7 日內電郵 <span class="ph">[客服電郵]</span>，附上訂單編號（收據同「我的相片」都有顯示）。我哋會喺 2 個工作天內回覆。批核後會退回原付款方式，到賬時間視乎支付平台，一般 5 至 10 個工作天。</p>
-<h4>唔見咗相？</h4><p>用同一部機打開頁面底部嘅「我的相片」，就可以免費再下載。</p>`],
+<h4>唔見咗相？</h4><p>7 日內用同一部手機打開頁面底部嘅「我的相片」，就可以免費再下載。</p>`],
  contact:[`<h3>Contact</h3><p>Email <span class="ph">[support email]</span>. Include your order number if your question is about a payment. We reply within 2 business days.</p><p>Instagram: <span class="ph">[@handle]</span></p>`,
 `<h3>聯絡我們</h3><p>電郵 <span class="ph">[客服電郵]</span>。如果係付款相關問題，請附上訂單編號。我哋會喺 2 個工作天內回覆。</p><p>Instagram：<span class="ph">[@帳號]</span></p>`],
 };
@@ -1901,6 +1907,15 @@ $('#orderClose').onclick=()=>$('#orderModal').hidden=true;
 {const _sp=syncPaid;syncPaid=function(){_sp();const lb=$('#lookBox');if(!lb)return;const was=lb.hidden;lb.hidden=!S.paid;if(was&&!lb.hidden)buildFilterGrid()}}
 {const _la=lockAgain;lockAgain=function(){const r=_la();if(!S.paid){S.filter='none';S.intensity=85;S.grain=false;S.vignette=false;
   $('#intensity').value=85;$('#intOut').textContent='85%';$('#grain').checked=false;$('#vignette').checked=false}return r}}
+/* storage limits for "My photos": only on this device, at most 5 items, nothing older than 7 days */
+const KEEP_MAX=5,KEEP_DAYS=7;
+async function pruneMine(){try{const items=(await IDB.all()).sort((a,b)=>b.ts-a.ts),cut=Date.now()-KEEP_DAYS*864e5;
+  for(let i=0;i<items.length;i++)if(i>=KEEP_MAX||items[i].ts<cut)await IDB.del(items[i].id);
+  const ses=await IDB.get('current','session');if(ses&&Date.now()-ses.ts>2*3600e3)await IDB.del('current','session')}catch(e){}}
+{const _ks=keepStrip;keepStrip=async function(){const r=await _ks.apply(this,arguments);pruneMine();return r}}
+{const _om=openMine;openMine=async function(){await pruneMine();return _om.apply(this,arguments)}}
+$('#mineBtn').onclick=()=>openMine();
+pruneMine();
 /* ---------- boot ---------- */
 setLayout();applyLang();syncSel();syncPaid();if(S.scr!=='door')draw();routeHash();if(PAYMENT.mode==='live')handleReturn();
 $('#langBtn').onclick=()=>{LANG=LANG==='en'?'zh':'en';store.set('lang',LANG);applyLang();draw()};

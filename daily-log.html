@@ -38,6 +38,33 @@ code{font-size:13px;background:var(--paper);padding:1px 5px;border-radius:4px;ov
   <p>每日自動改良記錄。最新一日喺最上面。網站預覽：<a href="https://claude.ai/artifact/FBUExKFGGknmWxQA3bxfZA">Momentum Booth</a></p>
 </header>
 
+<section class="day" id="d-2026-12-07i">
+  <h2>12 月 7 日（每日自動改良）· 手機兼容性、相片儲存</h2>
+  <div class="when">2026-12-07</div>
+  <h3>今日做咗</h3>
+  <ul>
+    <li><span class="tag ok">手機</span><b>6 款手機 × 中英文全流程測試：</b>iPhone SE、iPhone 13、iPhone 14 Pro Max、Pixel 7、Galaxy S9+、iPhone 13 橫放。
+      <ul>
+        <li><b>發現：</b>窄身手機（320px）同橫放時，頂部標題列太闊，撐闊成頁，揀相框頁嘅「下一步」掣有機會撳唔到。</li>
+        <li><b>修正：</b>標題太長會自動截短，步驟標籤只喺電腦闊度顯示，自動捲動時預留底部大掣位置。</li>
+        <li><b>結果：</b>修正後 12 個組合全部通過：冇左右溢出、頁底一行、付款掣撳得到、調色面板冇被遮住。</li>
+      </ul></li>
+    <li><span class="tag ok">儲存</span><b>門口唔再顯示「你最近影過」：</b>永遠顯示示範相，因為大部分係第一次用嘅客人；亦唔再儲存任何縮圖，舊嘅亦會清走。</li>
+    <li><span class="tag ok">儲存</span><b>「我的相片」自動清理：</b>只存喺客人自己部手機，最多保留最新 5 件、7 日，過期自動刪除；付款途中暫存嘅相片 2 小時後亦會刪除。付款畫面第 3 點、私隱政策同退款政策都改咗做「保留 7 日」。你嘅伺服器完全唔會存相。</li>
+  </ul>
+  <h3 class="need">需要你決定</h3>
+  <ul>
+    <li><span class="tag wait">儲存</span>「我的相片」要唔要保留？保留嘅話，客人 7 日內可以免費再下載，減少退款查詢；唔要嘅話，客人付款後就要即刻自己儲存，網站乜都唔留。</li>
+    <li><span class="tag wait">上線</span>GitHub repo、Vercel、域名、收款帳戶（見 LAUNCH.md）。</li>
+  </ul>
+  <h3>下次會做</h3>
+  <ul>
+    <li><b>相框揀選頁：</b>相框格仔預覽用示範相代替灰色格。</li>
+    <li><b>付款完成後嘅頁面：</b>再精簡，主要只留「儲存」、「分享」同「調整色調」。</li>
+    <li><b>英文介面用字：</b>統一將 strip 改為 photo（如果你同意）。</li>
+  </ul>
+</section>
+
 <section class="day" id="d-2026-12-07h">
   <h2>12 月 7 日（第八輪）· 中文字體：昭源甜圓</h2>
   <div class="when">2026-12-07</div>
