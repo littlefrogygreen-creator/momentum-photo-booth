@@ -743,8 +743,8 @@ const I18N={
  fVisit:['Visits','到訪'],fEnter:['Step inside','入去影相'],fQuick:['Quick start','即刻影'],fPhoto:['First photo','第一張相'],fPrinted:['Printed','沖印'],fSheet:['Opened payment','打開付款'],fPaid:['Paid','付款'],fCredit:['Used a credit/pass','用額度/通行證'],fEvent:['Host-paid','主辦方請客'],fLeft:['Left unpaid','未付款離開'],
  hostLead:['Guests scan a QR poster and shoot on their own phones. You can treat them to their first strip, then print the poster.','參加者掃 QR 海報，用自己手機影相。你可以請佢哋影第一輯，然後印海報。'],
  hEvent:['Event name','活動名稱'],hCode:['Event code (host pays for strips)','活動代碼（由主辦方請客）'],hLink:['Booth link','相機網址'],hDownload:['Download poster','下載海報'],
- doorValue:['Try every frame free · pay only for the strip you keep','所有相框免費試 · 只為想保存嘅相片付款'],
- perk1:['HD strip, print-ready, no watermark','高清無水印相片，可直接沖印'],perk2:['Instagram Story version included','附送 IG 限時動態尺寸'],perk3:['A Live photo video version is also available','另外可以提取 Live 動態相片版本'],
+ doorValue:['Every frame, layout and filter is free','所有相框、版面同濾鏡全部免費'],
+ perk1:['HD strip, print-ready','高清相片，可直接沖印'],perk2:['Instagram Story version included','附送 IG 限時動態尺寸'],perk3:['A Live photo video version is also available','另外可以提取 Live 動態相片版本'],
  howPay:['Pay with','付款方式'],
  plan_single:['1 strip','1 輯'],plan_single_sub:['Just this strip','只解鎖呢一輯'],
  plan_pack3:['3 strips','3 輯套票'],plan_pack3_sub:[p=>`${p} each · reshoots or friends, never expires`,p=>`每輯 ${p} · 重影或者朋友用，冇到期日`],
@@ -756,7 +756,7 @@ const I18N={
  creditUsed:[n=>`Unlocked · ${n} credit${n===1?'':'s'} left`,n=>`已解鎖 · 尚餘 ${n} 個額度`],passOn:['Unlocked with your 24h pass','已用 24 小時通行證解鎖'],
  receipt:[id=>`Order ${id} · saved in My strips on this device`,id=>`訂單 ${id} · 已存入「我的相片」`],
  leaveTitle:['Leave without keeping this strip?','唔保存就走？'],leaveLead:['Once you start a new strip, this one can’t be recovered.','開始新一輯之後，呢輯相就搵唔返。'],leaveGo:['Leave anyway','照樣離開'],
- mine:['My strips','我的相片'],mineLead:['Strips you’ve paid for are kept on this device. Tap one to download it again.','已付款嘅相片會存喺呢部機，撳一下可以再下載。'],mineEmpty:['Nothing here yet. Strips you unlock will appear here.','暫時未有。解鎖咗嘅相片會出現喺呢度。'],
+ mine:['My strips','我的相片'],mineLead:['Strips you’ve saved are kept on this device. Tap one to download it again.','你保存咗嘅相片會存喺呢部機，撳一下可以再下載。'],mineEmpty:['Nothing here yet. Strips you save will appear here.','暫時未有。保存咗嘅相片會出現喺呢度。'],liveFree:['Live photo video','Live 動態相片'],
  terms:['Terms','條款'],privacy:['Privacy','私隱'],refund:['Refunds','退款'],contact:['Contact','聯絡我們'],
  lockNote:['The watermark comes off when you keep it, and you also get an Instagram Story version.','保存後會去走水印，仲送埋 IG 限時動態版。'],
  saveHD:['Save HD photo','儲存高清相'],story:['Share to Instagram Story','分享去 IG 限時動態'],
@@ -1112,16 +1112,25 @@ function drawTexts(c,L,th,small){
     if(L.header){
       const H=L.header.h;if(th.headerExtra)th.headerExtra(c,col,L);
       if(cap){c.textAlign='center';const s=fitFont(c,fn,cap,col.w*.74,Math.min(H*.34,52));if(!small)needFont(fn(s),cap);c.fillStyle=th.ink;c.fillText(cap,cx,H*.48)}
-      c.fillStyle=th.sub;c.textAlign='center';c.font='500 12px "Jost","Work Sans",sans-serif';if('letterSpacing' in c)c.letterSpacing='3px';c.fillText('MOMENTUM BOOTH',cx,H*.8);if('letterSpacing' in c)c.letterSpacing='0px';
+      c.fillStyle=th.sub;c.textAlign='center';
       const fy=L.footer.y+L.footer.h*.55;c.font='400 13px "Space Mono","Noto Sans TC",monospace';c.textAlign='left';c.fillText(th.foot||'',col.x,fy);
       if(S.showDate){c.textAlign='right';c.fillText(dateStr,col.x+col.w,fy)}
     }else{
-      const f={x:col.x,y:L.footer.y,w:col.w,h:L.footer.h};if(th.footerBox)th.footerBox(c,f);
+      const f0={x:col.x,y:L.footer.y,w:col.w,h:L.footer.h};if(th.footerBox)th.footerBox(c,f0);const f={...f0,h:f0.h-creditH(col,L)};
       if(cap){c.textAlign='center';const s=fitFont(c,fn,cap,f.w*.86,Math.min(f.h*.32,col.w<500?58:80));if(!small)needFont(fn(s),cap);c.fillStyle=th.ink;c.fillText(cap,cx,f.y+f.h*(S.showDate?.42:.5))}
       if(S.showDate){const ds=Math.round(Math.min(f.h*.11,22));c.font=`700 ${ds}px "Space Mono",monospace`;c.fillStyle=th.sub;c.textAlign='center';c.fillText(dateStr,cx,f.y+f.h*(cap?.72:.5))}
     }
   });
+  drawCredit(c,L,th);
   c.restore();
+}
+/* Small "MOMENTUM BOOTH" line along the bottom edge of every strip (the free version's only mark). */
+const creditFs=col=>Math.max(11,Math.min(17,Math.round(col.w/40)));
+const creditH=(col,L)=>Math.max(14,Math.round(L.footer.h*.09))+creditFs(col)+4; /* footer text stays above the credit line */
+function drawCredit(c,L,th){
+  L.cols.forEach(col=>{const fs=creditFs(col);
+    c.save();c.fillStyle=th.sub;c.globalAlpha=.85;c.font=`500 ${fs}px "Jost","Work Sans",sans-serif`;c.textAlign='center';c.textBaseline='alphabetic';
+    if('letterSpacing' in c)c.letterSpacing=Math.round(fs*.32)+'px';c.fillText('MOMENTUM BOOTH',col.x+col.w/2,L.H-Math.max(14,Math.round(L.footer.h*.09)));c.restore()});
 }
 function renderBase(scale,o={}){
   const th=o.theme||themeDef(),Lx=o.L||(o.theme?buildL(S.layout,th):L),F=o.filt||S,shape=o.shape||S.shape,photos=o.photos||S.photos;
@@ -1380,7 +1389,9 @@ const PLANS=[
 const PROMOS={MOMENTUM20:{off:.2},LAUNCH50:{off:.5,firstOnly:true}}; // demo only — the live server must validate codes
 // Pay per strip: nothing is carried between strips, so no customer balance has to be stored anywhere.
 let ENT={credits:0,passUntil:0};try{localStorage.removeItem('gege:ent')}catch(e){}
-const passActive=()=>ENT.passUntil>Date.now();
+/* FREE: everything is unlocked for guests; the watermark and payment code stay for later (set false to bring them back). */
+const FREE=true;
+const passActive=()=>FREE||ENT.passUntil>Date.now();
 const saveEnt=()=>{};
 let payMethod=store.get('lastMethod',null),payPlan='single',promo=null;
 const fmt=v=>'HK$'+(Number.isInteger(v)?v:v.toFixed(1));
@@ -1491,29 +1502,29 @@ $('#mineBtn').onclick=openMine;$('#mineClose').onclick=()=>$('#mineModal').hidde
 const DOCS={
  terms:[`<h3>Terms of Use</h3><p class="lead">Last updated: [date]</p>
 <h4>1. Who we are</h4><p>Momentum Booth is operated by <span class="ph">[Business name]</span>, Hong Kong (BR No. <span class="ph">[number]</span>).</p>
-<h4>2. The service</h4><p>You can take photos and try every frame, layout and filter for free. A paid unlock gives you the watermark-free HD strip and an Instagram Story version of that strip.</p>
-<h4>3. Prices</h4><p>Prices are in Hong Kong dollars and shown before you pay. Each strip is HK$10, paid when you choose to keep it. A Live strip video of a kept strip is HK$5. Nothing is pre-paid and no balance is kept.</p>
+<h4>2. The service</h4><p>Taking photos and using every frame, layout, filter and the Live photo video is free. Each strip carries a small “Momentum Booth” line at the bottom. Hosts can buy event packages separately.</p>
+<h4>3. Prices</h4><p>The booth is free for guests. Any paid service, such as an event package, is priced in Hong Kong dollars and shown before you pay.</p>
 <h4>4. Your photos</h4><p>Your photos stay on your device and you keep all rights to them. Don’t take or upload photos of people without their consent, or anything unlawful.</p>
 <h4>5. Payments</h4><p>Payments are processed by our payment provider. We never see or store your full card details.</p>
 <h4>6. Liability</h4><p>The service is provided as is. Our total liability for any purchase is limited to the amount you paid for it.</p>
 <h4>7. Law</h4><p>These terms are governed by the laws of the Hong Kong SAR.</p>`,
 `<h3>使用條款</h3><p class="lead">最後更新：[日期]</p>
 <h4>1. 我哋係邊個</h4><p>Momentum Booth 由香港 <span class="ph">[公司名稱]</span> 營運（商業登記號碼 <span class="ph">[號碼]</span>）。</p>
-<h4>2. 服務內容</h4><p>影相同試用所有相框、版面同濾鏡全部免費。付款解鎖後，你會得到該輯相片嘅無水印高清版同 IG 限時動態版。</p>
-<h4>3. 價錢</h4><p>以港幣計算，付款前會清楚顯示。每輯相片 HK$10，你決定保存時先付款。已保存相片嘅動態相片短片 HK$5。唔設預付，亦唔會保留任何餘額。</p>
+<h4>2. 服務內容</h4><p>影相同使用所有相框、版面、濾鏡同 Live 動態相片全部免費。每輯相片底部會有一行細細嘅「Momentum Booth」字樣。主辦方可另外購買活動套餐。</p>
+<h4>3. 價錢</h4><p>一般用戶免費使用。任何收費服務（例如活動套餐）以港幣計算，付款前會清楚顯示。</p>
 <h4>4. 你嘅相片</h4><p>相片只存喺你部機，版權屬於你。請勿未經同意拍攝或上載他人相片，或任何違法內容。</p>
 <h4>5. 付款</h4><p>付款由我哋嘅支付平台處理，我哋唔會見到或者儲存你嘅完整信用卡資料。</p>
 <h4>6. 責任</h4><p>服務按現狀提供。任何一次購買，我哋嘅總責任以你所付金額為上限。</p>
 <h4>7. 適用法律</h4><p>本條款受香港特別行政區法律管轄。</p>`],
  privacy:[`<h3>Privacy Policy</h3><p class="lead">Last updated: [date]</p>
-<h4>Photos</h4><p>Photos are taken and edited in your browser. They are not uploaded to our servers. Photos you pay for are kept only on your own phone for up to 7 days (the latest 5), then deleted automatically.</p>
+<h4>Photos</h4><p>Photos are taken and edited in your browser. They are not uploaded to our servers. Photos you save are kept only on your own phone for up to 7 days (the latest 5), then deleted automatically.</p>
 <h4>Payments</h4><p>When you pay, our payment provider receives the details needed to process the payment. We receive an order number, the amount, the payment method type and the time.</p>
-<h4>On your device</h4><p>We store your language, frame choices, credits and purchased strips in your browser’s storage. Clearing your browser data removes them.</p>
+<h4>On your device</h4><p>We store your language, frame choices and saved strips in your browser’s storage. Clearing your browser data removes them.</p>
 <h4>Usage statistics</h4><p>We count anonymous totals to improve the booth: which screens are used and for how long, which frames, layouts and payment methods are picked, and how fast the page loads. These counts contain no photos, names, contact details or IP addresses and cannot identify you.</p><h4>Contact</h4><p>Questions or requests about your data: <span class="ph">[support email]</span>.</p>`,
 `<h3>私隱政策</h3><p class="lead">最後更新：[日期]</p>
-<h4>相片</h4><p>影相同編輯全部喺你嘅瀏覽器入面進行，唔會上載到我哋嘅伺服器。已付款嘅相片只會存喺你自己部手機，最多保留最新 5 張、7 日，之後自動刪除。</p>
+<h4>相片</h4><p>影相同編輯全部喺你嘅瀏覽器入面進行，唔會上載到我哋嘅伺服器。你保存咗嘅相片只會存喺你自己部手機，最多保留最新 5 張、7 日，之後自動刪除。</p>
 <h4>付款</h4><p>付款時，支付平台會收到處理付款所需嘅資料。我哋只會收到訂單編號、金額、付款方式類別同時間。</p>
-<h4>你部機上面</h4><p>我哋會喺瀏覽器儲存你嘅語言、相框選擇、額度同已購買嘅相片。清除瀏覽器資料就會刪除。</p>
+<h4>你部機上面</h4><p>我哋會喺瀏覽器儲存你嘅語言、相框選擇同保存咗嘅相片。清除瀏覽器資料就會刪除。</p>
 <h4>使用統計</h4><p>我哋會記錄匿名總數去改善服務：用咗邊啲畫面、停留幾耐、揀咗邊款相框、版面同付款方式，同埋網頁載入速度。呢啲數字唔包括任何相片、姓名、聯絡資料或者 IP 地址，冇辦法認出你係邊個。</p><h4>聯絡</h4><p>有關個人資料嘅查詢：<span class="ph">[客服電郵]</span>。</p>`],
  refund:[`<h3>Refund Policy</h3><p class="lead">Last updated: [date]</p>
 <h4>We refund in full if</h4><ul><li>you were charged but the strip didn’t unlock, and we can’t fix it within 3 business days;</li><li>you were charged twice for the same order;</li><li>you bought a Live strip video and your device couldn’t create it;</li></ul>
@@ -1672,7 +1683,7 @@ function posterCanvas(){
   try{if(typeof QRCode!=='undefined'){new QRCode(holder,{text:url,width:580,height:580,correctLevel:QRCode.CorrectLevel.M});qr=holder.querySelector('canvas')}}catch(e){}
   if(qr)x.drawImage(qr,qrBox.x+40,qrBox.y+40,580,580);else{x.fillStyle='#1D1D1B';x.font='600 36px "Work Sans",sans-serif';x.fillText(url,W/2,qrBox.y+qrBox.h/2,qrBox.w-40)}
   x.fillStyle='#1D1D1B';x.font='600 58px "Work Sans",sans-serif';x.fillText('Scan · pose · print',W/2,1400);
-  x.font='700 86px "Caveat",cursive';x.fillText(code?'Your first strip is on us':'Free to try · HK$10 to keep',W/2,1510,W-200);
+  x.font='700 86px "Caveat",cursive';x.fillText(code?'Your first strip is on us':'Free · every frame',W/2,1510,W-200);
   x.font='400 28px "Space Mono",monospace';x.fillStyle='#66665F';x.fillText(url.replace(/^https?:\/\//,''),W/2,1610,W-200);
   return c;
 }
@@ -1965,6 +1976,10 @@ if(!LAYOUTS.some(l=>l.id===S.layout))S.layout='strip4';
 if(PAYMENT.mode==='live')fetch('/api/config').then(r=>r.ok?r.json():null).then(j=>{const ps=j&&j.looks&&j.looks.presets;if(!Array.isArray(ps)||!ps.length)return;
   FILTERS=ps.filter(x=>x&&x.id&&!x.hidden).map(x=>({id:String(x.id),name:Array.isArray(x.name)?x.name:[String(x.name),String(x.name)],p:x.p||{}}));if(!FILTERS.some(x=>x.id==='none'))FILTERS.unshift(DEFAULT_LOOKS[0]);
   if(!FILTERS.some(x=>x.id===S.filter))S.filter='none';LOOKS_VER++;S.gridsDirty=true;if(S.scr==='done'){buildFilterGrid();draw()}}).catch(()=>{});
+if(FREE){S.paid=true;
+  againLabel=()=>t('again');liveLabel=()=>t('liveFree');
+  {const _sp=syncPaid;syncPaid=function(){S.paid=true;_sp();$('#receipt').hidden=true}}
+  {const _la=lockAgain;lockAgain=function(){const r=_la();S.paid=true;S.keptId=null;syncPaid();return r}}}
 /* ---------- boot ---------- */
 setLayout();applyLang();syncSel();syncPaid();if(S.scr!=='door')draw();routeHash();if(PAYMENT.mode==='live')handleReturn();
 $('#langBtn').onclick=()=>{LANG=LANG==='en'?'zh':'en';store.set('lang',LANG);applyLang();draw()};

@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 const SITE = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://momentum-photo-booth.vercel.app');
 const body = await readFile(new URL('../public/booth-body.html', import.meta.url), 'utf8');
 const title = 'Momentum Booth · Online photo booth';
-const desc = 'Snap a 4-cut photo strip right in your browser. Try every frame free, remove the watermark for HK$10.';
+const desc = 'Snap a 4-cut photo strip right in your browser. Every frame, layout and filter is free.';
 
 const head = `<!doctype html>
 <html lang="en">
