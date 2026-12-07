@@ -2,13 +2,13 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Jost:wght@300;400;500&family=Work+Sans:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&family=Bricolage+Grotesque:wght@800&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Chiron+GoRound+TC:wght@300;400;500;700&family=Jost:wght@300;400;500&family=Work+Sans:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&family=Bricolage+Grotesque:wght@800&family=Space+Mono:wght@400;700&display=swap">
 <style>
 /* Layout: one hand-drawn booth, entered screen by screen — door → frame machine → camera → print & decorate. Deliberately single (paper) look in both themes. */
 :root{
   --paper:#F6F6F2; --card:#FFFFFF; --ink:#1D1D1B; --muted:#6B6B66; --green:#5CC88A; --red:#E5484D; --pink:#F8CFD6; --yellow:#FFD45C;
-  --f-hand:"Caveat","LXGW WenKai TC","Noto Sans TC",cursive;
-  --f-body:"Work Sans","Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-hand:"Caveat","Chiron GoRound TC","Noto Sans TC",cursive;
+  --f-body:"Work Sans","Chiron GoRound TC","Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;
   --f-mono:"Space Mono",ui-monospace,monospace;
   --wob:255px 12px 225px 14px / 14px 225px 12px 255px;
   color-scheme:light;
@@ -334,6 +334,8 @@ body.kiosk #langBtn{font-size:16px;padding:6px 14px}
 #payModal .label2,#liveTap{font-size:14px;color:var(--ink);font-weight:700}
 @keyframes spin{to{transform:rotate(360deg)}}
 #receipt{display:none!important}
+html[lang="zh-Hant"] body{font-weight:300}
+html[lang="zh-Hant"] .btn,html[lang="zh-Hant"] b,html[lang="zh-Hant"] strong,html[lang="zh-Hant"] h2,html[lang="zh-Hant"] h3,html[lang="zh-Hant"] .lock-h,html[lang="zh-Hant"] .status,html[lang="zh-Hant"] .lay-h,html[lang="zh-Hant"] .look-h,html[lang="zh-Hant"] .label2,html[lang="zh-Hant"] .chip[aria-pressed="true"]{font-weight:500}
 @keyframes nudge{0%,100%{transform:none}50%{transform:translateY(-4px)}}
 .nudge{animation:nudge 1s ease-in-out 3}
 @media (prefers-reduced-motion:reduce){.nudge{animation:none}}
