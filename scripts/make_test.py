@@ -48,3 +48,34 @@ assert '/* ---------- boot ---------- */' in s
 s=s.replace('/* ---------- boot ---------- */',test_js+'\n/* ---------- boot ---------- */',1)
 open('momentum-test.html','w',encoding='utf8').write(s)
 print('test page', len(s)//1024, 'KB')
+
+# ---- phone preview: the test page is shown inside a phone-sized frame on wide screens ----
+inner='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+'''+s+'''
+</body></html>
+'''
+open('test-inner.html','w',encoding='utf8').write(inner)
+wrapper='''<title>Momentum Booth Test</title>
+<style>
+/* Layout: a single phone-sized viewport centred on the booth's graph paper; on a real phone the booth fills the screen. Deliberately light-only. */
+:root{--paper:#F6F6F2;--ink:#1D1D1B;color-scheme:light}
+html,body{height:100%}
+body{margin:0;background:var(--paper);overflow:hidden;
+  background-image:linear-gradient(rgba(29,29,27,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(29,29,27,.055) 1px,transparent 1px);background-size:32px 32px}
+.stage{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:16px}
+.phone{width:390px;height:844px;border:12px solid var(--ink);border-radius:52px;overflow:hidden;background:var(--paper);padding-top:44px;box-sizing:content-box;box-shadow:0 24px 60px rgba(0,0,0,.25);transform-origin:top center;position:relative;flex:none}
+.phone::before{content:"";position:absolute;top:8px;left:50%;width:110px;height:28px;margin-left:-55px;background:var(--ink);border-radius:20px;z-index:2;pointer-events:none}
+.phone iframe{display:block;width:100%;height:100%;border:0;padding-top:0}
+@media (max-width:520px){.stage{padding:0}.phone{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;padding-top:0}.phone::before{display:none}}
+</style>
+<div class="stage"><div class="phone" id="phone"><iframe src="booth.html" title="Momentum Booth on a phone"></iframe></div></div>
+<script>
+(function(){const ph=document.getElementById('phone');
+  function fit(){if(window.innerWidth<=520){ph.style.transform='';return}const h=844+44+24+32,s=Math.min(1,(window.innerHeight-24)/h);ph.style.transform='scale('+s+')'}
+  fit();window.addEventListener('resize',fit);})();
+</script>
+'''
+open('test-phone.html','w',encoding='utf8').write(wrapper)
+print('phone preview written')
