@@ -788,7 +788,7 @@ const NAMES_EN={
  shape:{rect:'Square',round:'Rounded',heart:'Heart',circle:'Circle',arch:'Arch'},
  filter:{fisheye:'Fisheye',none:'Original',bw:'B&W',noir:'Noir',vintage:'Vintage',film:'HK Film',warm:'Warm',cool:'Cool',fade:'Faded',punch:'Vivid',dreamy:'Dreamy'},
 };
-function nm(kind,o){if(LANG==='zh')return o.name;const v=NAMES_EN[kind][o.id];return Array.isArray(v)?v[0]:(v||o.name)}
+function nm(kind,o){if(Array.isArray(o.name))return o.name[LANG==='zh'?1:0];if(LANG==='zh')return o.name;const v=NAMES_EN[kind][o.id];return Array.isArray(v)?v[0]:(v||o.name)}
 function nmDesc(o){return LANG==='zh'?o.desc:NAMES_EN.layout[o.id][1]}
 function loadZhFont(){if(document.getElementById('zhFont'))return;const l=document.createElement('link');l.id='zhFont';l.rel='stylesheet';
   l.href='https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@300;400;500;700&display=swap';l.onload=()=>{baseKey='';if(S.scr!=='door')draw()};document.head.append(l)}
@@ -998,39 +998,56 @@ THEMES.push(
 );
 
 /* ---------- filters ---------- */
-const FILTERS=[{id:'none',name:'原色'},{id:'bw',name:'黑白'},{id:'noir',name:'硬朗黑白'},{id:'vintage',name:'懷舊'},{id:'film',name:'港產片'},{id:'warm',name:'暖陽'},{id:'cool',name:'冷調'},{id:'fade',name:'褪色'},{id:'punch',name:'鮮艷'},{id:'dreamy',name:'粉嫩'},{id:'fisheye',name:'魚眼'}];
-const MONO=new Set(['bw','noir']);
-const cl=v=>v<0?0:v>255?255:v;
-function applyFilter(img,id,k){
-  if(id==='none'||k<=0)return;const d=img.data;
-  for(let i=0;i<d.length;i+=4){let r=d[i],g=d[i+1],b=d[i+2],R=r,G=g,B=b;const l=.299*r+.587*g+.114*b;
-    switch(id){
-      case'bw':R=G=B=(l-128)*1.1+128;break;
-      case'noir':R=G=B=(l-128)*1.55+120;break;
-      case'vintage':R=.393*r+.769*g+.189*b;G=.349*r+.686*g+.168*b;B=.272*r+.534*g+.131*b;R=R*.82+28;G=G*.82+22;B=B*.82+18;break;
-      case'film':{const q=x=>(x-128)*1.12+128;R=q(r)*.96+8;G=q(g)+6;B=q(b)*.92+(255-l)*.08+6;R=l+(R-l)*.85;G=l+(G-l)*.85;B=l+(B-l)*.85;break}
-      case'warm':R=r*1.08+12;G=g*1.02+5;B=b*.86;break;
-      case'cool':R=r*.9;G=g+3;B=b*1.1+14;break;
-      case'fade':{R=r*.78+44;G=g*.78+42;B=b*.78+48;const m=.299*R+.587*G+.114*B;R=m+(R-m)*.75;G=m+(G-m)*.75;B=m+(B-m)*.75;break}
-      case'punch':{R=(r-128)*1.2+128;G=(g-128)*1.2+128;B=(b-128)*1.2+128;const m=.299*R+.587*G+.114*B;R=m+(R-m)*1.35;G=m+(G-m)*1.35;B=m+(B-m)*1.35;break}
-      case'fisheye':R=(r-128)*1.1+126;G=(g-128)*1.08+126;B=(b-128)*1.06+129;break;
-      case'dreamy':{R=r*.88+40;G=g*.86+28;B=b*.86+34;const m=.299*R+.587*G+.114*B;R=m+(R-m)*.85;G=m+(G-m)*.85;B=m+(B-m)*.85;break}
-    }
-    d[i]=cl(r+(R-r)*k);d[i+1]=cl(g+(G-g)*k);d[i+2]=cl(b+(B-b)*k)}
+/* LOOKS ENGINE — shared by the booth and the owner's studio (/admin). The build checks both copies match. */
+const LOOK_KEYS=[['exposure',-100,100],['contrast',-100,100],['saturation',-100,100],['warmth',-100,100],['tint',-100,100],['fade',0,100],['highlights',-100,100],['shadows',-100,100],['grain',0,100],['vignette',0,100]];
+const DEFAULT_LOOKS=[
+ {id:'none',name:['Original','原色'],p:{}},
+ {id:'bw',name:['B&W','黑白'],p:{saturation:-100,contrast:10}},
+ {id:'noir',name:['Noir','硬朗黑白'],p:{saturation:-100,contrast:55,exposure:-8,vignette:35}},
+ {id:'vintage',name:['Vintage','懷舊'],p:{saturation:-45,warmth:45,fade:30,contrast:-10}},
+ {id:'film',name:['HK Film','港產片'],p:{contrast:12,saturation:-15,warmth:-6,tint:-8,fade:8,shadows:10,grain:25}},
+ {id:'warm',name:['Warm','暖陽'],p:{warmth:45,exposure:6,saturation:5}},
+ {id:'cool',name:['Cool','冷調'],p:{warmth:-45,tint:-5}},
+ {id:'fade',name:['Faded','褪色'],p:{fade:55,saturation:-25,contrast:-15}},
+ {id:'punch',name:['Vivid','鮮艷'],p:{contrast:20,saturation:40}},
+ {id:'dreamy',name:['Dreamy','粉嫩'],p:{exposure:12,fade:35,tint:14,saturation:-12,highlights:10}},
+ {id:'fisheye',name:['Fisheye','魚眼'],p:{contrast:10,fisheye:true}},
+];
+const clamp8=v=>v<0?0:v>255?255:v;
+/* p: look settings, k: strength 0–1 (the guest's intensity slider) */
+function applyLook(img,p,k,seed){
+  p=p||{};const d=img.data,e=Math.pow(2,(p.exposure||0)/100*k),c=1+(p.contrast||0)/100*k,s=1+(p.saturation||0)/100*k,w=(p.warmth||0)*.35*k,t=(p.tint||0)*.3*k,
+    f=(p.fade||0)/100*k,hl=(p.highlights||0)*.45*k,sh=(p.shadows||0)*.45*k,gr=(p.grain||0)*.4*k;
+  let r0=(seed||1)>>>0;const rnd=()=>{r0=(r0*1664525+1013904223)>>>0;return r0/4294967296};
+  for(let i=0;i<d.length;i+=4){
+    let R=d[i]*e,G=d[i+1]*e,B=d[i+2]*e;
+    R=(R-128)*c+128;G=(G-128)*c+128;B=(B-128)*c+128;
+    const l=(.299*R+.587*G+.114*B)/255,lc=l<0?0:l>1?1:l,lift=hl*lc*lc+sh*(1-lc)*(1-lc);R+=lift;G+=lift;B+=lift;
+    const m=.299*R+.587*G+.114*B;R=m+(R-m)*s;G=m+(G-m)*s;B=m+(B-m)*s;
+    R+=w;B-=w;G-=t;R+=t*.4;B+=t*.4;
+    if(f){R=R*(1-f*.35)+f*45;G=G*(1-f*.35)+f*42;B=B*(1-f*.35)+f*46}
+    if(gr){const n=(rnd()-.5)*gr;R+=n;G+=n;B+=n}
+    d[i]=clamp8(R);d[i+1]=clamp8(G);d[i+2]=clamp8(B);
+  }
 }
-/* fisheye: barrel distortion that magnifies the centre, plus the round black edge of a fisheye lens */
-function fisheye(x,W,H){
+function lookVignette(x,W,H,v){if(!v)return;const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)/1.9);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${Math.min(.8,v/100*.8)})`);x.fillStyle=g;x.fillRect(0,0,W,H)}
+function lookFisheye(x,W,H){
   const src=x.getImageData(0,0,W,H),out=x.createImageData(W,H),s=src.data,o=out.data,cx=W/2,cy=H/2;
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){
-    const nx=(i-cx)/cx,ny=(j-cy)/cy,r2=nx*nx+ny*ny,r=Math.sqrt(r2),idx=(j*W+i)*4;
-    const edge=Math.min(1,Math.max(0,(1.05-r)/.08));o[idx+3]=255;
+    const nx=(i-cx)/cx,ny=(j-cy)/cy,r2=nx*nx+ny*ny,r=Math.sqrt(r2),idx=(j*W+i)*4,edge=Math.min(1,Math.max(0,(1.05-r)/.08));o[idx+3]=255;
     if(edge<=0){o[idx]=o[idx+1]=o[idx+2]=10;continue}
-    const f=.6+.4*r2,sx=Math.min(W-1,Math.max(0,Math.round(cx+nx*f*cx))),sy=Math.min(H-1,Math.max(0,Math.round(cy+ny*f*cy))),si=(sy*W+sx)*4;
-    const dim=edge*(1-.3*r2*r2);
+    const q=.6+.4*r2,sx=Math.min(W-1,Math.max(0,Math.round(cx+nx*q*cx))),sy=Math.min(H-1,Math.max(0,Math.round(cy+ny*q*cy))),si=(sy*W+sx)*4,dim=edge*(1-.3*r2*r2);
     o[idx]=s[si]*dim+10*(1-edge);o[idx+1]=s[si+1]*dim+10*(1-edge);o[idx+2]=s[si+2]*dim+10*(1-edge);
   }
   x.putImageData(out,0,0);
 }
+/* draw a look onto a canvas context that already holds the photo */
+function renderLook(x,W,H,p,k,seed){p=p||{};const im=x.getImageData(0,0,W,H);applyLook(im,p,k,seed);x.putImageData(im,0,0);if(p.fisheye)lookFisheye(x,W,H);lookVignette(x,W,H,(p.vignette||0)*k)}
+/* END LOOKS ENGINE */
+let FILTERS=DEFAULT_LOOKS.slice(),LOOKS_VER=0;
+const MONO={has:id=>{const f=FILTERS.find(x=>x.id===id);return !!f&&(f.p.saturation||0)<=-100}};
+const lookOf=id=>(FILTERS.find(x=>x.id===id)||{p:{}}).p;
+const cl=clamp8;
 function addGrain(img,seed){const d=img.data,r=rng(seed);for(let i=0;i<d.length;i+=4){const n=(r()-.5)*34;d[i]=cl(d[i]+n);d[i+1]=cl(d[i+1]+n);d[i+2]=cl(d[i+2]+n)}}
 
 /* ---------- state ---------- */
@@ -1074,13 +1091,13 @@ DEMO_JPG.forEach((b,i)=>{const im=new Image();im.onload=()=>{const c=DEMOS[i].sr
 /* ---------- rendering ---------- */
 const procCache=new Map();
 function processed(p,w,h,scale,F){
-  const key=`${p.id}|${F.filter}|${F.intensity}|${F.grain}|${F.vignette}|${w}x${h}|${scale}`;
+  const key=`${LOOKS_VER}|${p.id}|${F.filter}|${F.intensity}|${F.grain}|${F.vignette}|${w}x${h}|${scale}`;
   if(procCache.has(key))return procCache.get(key);
   const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const sw=p.src.width,sh=p.src.height,ar=W/H;let cw=sw,ch=sw/ar;if(ch>sh){ch=sh;cw=sh*ar}
   x.drawImage(p.src,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H);
-  if(F.filter!=='none'||F.grain){const im=x.getImageData(0,0,W,H);applyFilter(im,F.filter,F.intensity/100);if(F.grain)addGrain(im,W*7+H);x.putImageData(im,0,0)}
-  if(F.filter==='fisheye')fisheye(x,W,H);
+  renderLook(x,W,H,lookOf(F.filter),F.intensity/100,W*7+H);
+  if(F.grain){const im=x.getImageData(0,0,W,H);addGrain(im,W*7+H);x.putImageData(im,0,0)}
   if(F.vignette){const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)/1.9);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');x.fillStyle=g;x.fillRect(0,0,W,H)}
   if(procCache.size>90)procCache.clear();procCache.set(key,c);return c;
 }
@@ -1186,7 +1203,7 @@ function slotTone(th){if(toneCache[th.id])return toneCache[th.id];const sc=.25,L
 function buildLayoutGrid(){const box=$('#layoutGrid');box.innerHTML='';LAYOUTS.forEach(ld=>{const Lx=buildL(ld.id,themeDef());const cv=renderBase(Math.min(74/Lx.H,100/Lx.W),{L:Lx,theme:themeDef(),fill:'#FFFFFF'});box.append(chip('layout',ld.id,'lay',[cv],nm('layout',ld)))})}
 function buildShapeGrid(){const box=$('#shapeGrid');box.innerHTML='';SHAPES.forEach(sh=>{const w=document.createElement('span');w.innerHTML=`<svg viewBox="0 0 44 34" fill="#F8CFD6" stroke="#1D1D1B" stroke-width="2.2" stroke-linejoin="round">${sh.svg}</svg>`;box.append(chip('shape',sh.id,'shp',[w.firstChild],nm('shape',sh)))})}
 function buildFilterGrid(){const box=$('#filterGrid');box.innerHTML='';const p=S.photos.find(Boolean)||DEMOS[0];
-  FILTERS.forEach(f=>{const cv=document.createElement('canvas');cv.width=112;cv.height=84;const x=cv.getContext('2d');const sw=p.src.width,sh=p.src.height;let cw=sw,ch=sw*.75;if(ch>sh){ch=sh;cw=sh/.75}x.drawImage(p.src,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,112,84);if(f.id!=='none'){const im=x.getImageData(0,0,112,84);applyFilter(im,f.id,1);x.putImageData(im,0,0)}if(f.id==='fisheye')fisheye(x,112,84);box.append(chip('filter',f.id,'',[cv],nm('filter',f)))});syncLabels()}
+  FILTERS.forEach(f=>{const cv=document.createElement('canvas');cv.width=112;cv.height=84;const x=cv.getContext('2d');const sw=p.src.width,sh=p.src.height;let cw=sw,ch=sw*.75;if(ch>sh){ch=sh;cw=sh/.75}x.drawImage(p.src,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,112,84);renderLook(x,112,84,f.p,1,7);box.append(chip('filter',f.id,'',[cv],nm('filter',f)))});syncLabels()}
 
 /* ---------- door ---------- */
 function buildGrids(){buildThemeGrid();buildLayoutGrid();buildShapeGrid();buildFilterGrid();S.gridsDirty=false}
@@ -1945,6 +1962,9 @@ async function pruneMine(){try{const items=(await IDB.all()).sort((a,b)=>b.ts-a.
 $('#mineBtn').onclick=()=>openMine();
 pruneMine();
 if(!LAYOUTS.some(l=>l.id===S.layout))S.layout='strip4';
+if(PAYMENT.mode==='live')fetch('/api/config').then(r=>r.ok?r.json():null).then(j=>{const ps=j&&j.looks&&j.looks.presets;if(!Array.isArray(ps)||!ps.length)return;
+  FILTERS=ps.filter(x=>x&&x.id&&!x.hidden).map(x=>({id:String(x.id),name:Array.isArray(x.name)?x.name:[String(x.name),String(x.name)],p:x.p||{}}));if(!FILTERS.some(x=>x.id==='none'))FILTERS.unshift(DEFAULT_LOOKS[0]);
+  if(!FILTERS.some(x=>x.id===S.filter))S.filter='none';LOOKS_VER++;S.gridsDirty=true;if(S.scr==='done'){buildFilterGrid();draw()}}).catch(()=>{});
 /* ---------- boot ---------- */
 setLayout();applyLang();syncSel();syncPaid();if(S.scr!=='door')draw();routeHash();if(PAYMENT.mode==='live')handleReturn();
 $('#langBtn').onclick=()=>{LANG=LANG==='en'?'zh':'en';store.set('lang',LANG);applyLang();draw()};

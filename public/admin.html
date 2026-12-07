@@ -43,6 +43,36 @@ thead th{font-size:12.5px;color:var(--muted);font-weight:600}
 .login button{font:inherit;padding:10px 12px;border:0;border-radius:10px;background:#FFD45C;color:#1D1D1B;font-weight:700;cursor:pointer}
 .err{color:var(--warn);font-size:14px;margin:0}
 .note{font-size:13px;color:var(--muted);margin:8px 0 0}
+/* studio */
+.tabs{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.tabs button{border:0;background:none;color:var(--ink);padding:6px 14px;font:inherit;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.studio{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.prevcard{position:sticky;top:8px;z-index:2}
+@media (max-width:760px){.studio{grid-template-columns:1fr}.prevcard{top:0;border-radius:0 0 14px 14px;margin:0 -16px;padding:10px 16px}.prev:not(.one) canvas:nth-child(n+3){display:none}.prev.one canvas{max-height:34vh;width:auto;margin:0 auto}.prevcard .row{margin-top:8px}.prevcard .plain{padding:5px 10px;font-size:14px}#ped{order:-1}}
+.side{display:grid;gap:16px}
+.prev{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.prev canvas{width:100%;height:auto;display:block;border-radius:6px;background:var(--track)}
+.prev.one{grid-template-columns:1fr}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.plist{display:grid;gap:6px}
+.pitem{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px}
+.pitem[aria-current="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pitem .pn{flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:6px 0;cursor:pointer}
+.pitem .pn small{color:var(--muted);margin-left:6px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted)}
+.ib{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;width:34px;height:34px;font:inherit;cursor:pointer}
+.ib:disabled{opacity:.35;cursor:default}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.names label,.sl label{font-size:13px;color:var(--muted)}
+.names input{width:100%;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.sl{display:grid;grid-template-columns:64px 1fr 46px;align-items:center;gap:8px;padding:3px 0}
+.sl input[type=range]{width:100%;accent-color:var(--ink)}
+.sl button{border:0;background:none;color:var(--ink);font:inherit;text-align:right;cursor:pointer;padding:4px 0}
+.chk{display:flex;align-items:center;gap:8px;padding:6px 0}
+.chk input{width:20px;height:20px;accent-color:var(--ink)}
+button.go{font:inherit;padding:10px 16px;border:0;border-radius:10px;background:#FFD45C;color:#1D1D1B;font-weight:700;cursor:pointer}
+.ok{color:var(--bar);font-size:14px;margin:0}
 </style>
 </head>
 <body>
@@ -56,11 +86,15 @@ thead th{font-size:12.5px;color:var(--muted);font-weight:600}
 <main id="app" hidden>
   <div class="top">
     <h1>Momentum 後台</h1><span class="sp"></span>
+    <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="stats" aria-selected="true">數據</button><button type="button" role="tab" data-tab="studio" aria-selected="false">濾鏡工作室</button></div>
+  </div>
+  <div class="top" id="statsBar">
     <div class="seg" id="range"><button type="button" data-d="1">今日</button><button type="button" data-d="7" aria-pressed="true">7 日</button><button type="button" data-d="30">30 日</button></div>
     <button type="button" class="plain" id="refresh">更新</button>
-    <button type="button" class="plain" id="logout">登出</button>
+    <span class="sp"></span><button type="button" class="plain" id="logout">登出</button>
   </div>
   <p class="err" id="err"></p>
+  <div id="statsView">
   <div class="tiles" id="tiles"></div>
   <section class="card"><h2>每日訂單同營業額</h2><div class="scroll" id="daily"></div></section>
   <section class="card"><h2>流程：每一步有幾多人</h2><div id="funnel"></div></section>
@@ -74,8 +108,32 @@ thead th{font-size:12.5px;color:var(--muted);font-weight:600}
     <section class="card"><h2>網頁載入速度</h2><div id="perf"></div><p class="note">由打開網頁到見到第一個畫面嘅時間，真實客人部機量度。</p></section>
   </div>
   <section class="card"><h2>最近訂單</h2><div class="scroll" id="recent"></div></section>
+  </div>
+  <div id="studioView" hidden>
+    <div class="studio">
+      <section class="card prevcard" aria-label="預覽">
+        <div class="prev" id="prev"></div>
+        <div class="row">
+          <button type="button" class="plain" id="hold">按住睇原相</button>
+          <button type="button" class="plain" id="upload">用自己張相試</button>
+          <button type="button" class="plain" id="useSamples" hidden>返去示範相</button>
+          <input type="file" id="file" accept="image/*" hidden>
+        </div>
+      </section>
+      <div class="side">
+        <section class="card"><h2>濾鏡（客人見到嘅次序）</h2><div class="plist" id="plist"></div>
+          <div class="row"><button type="button" class="plain" id="padd">＋ 新濾鏡</button></div></section>
+        <section class="card" id="ped"></section>
+        <section class="card"><h2>儲存</h2>
+          <p class="note" style="margin:0 0 10px">儲存之後，網站大約 1 分鐘內會用新濾鏡。</p>
+          <div class="row" style="margin-top:0"><button type="button" class="go" id="psave">儲存到網站</button><button type="button" class="plain" id="pexport">匯出 JSON</button><button type="button" class="plain" id="preset">還原預設</button></div>
+          <p class="ok" id="pmsg" style="margin-top:10px"></p></section>
+      </div>
+    </div>
+  </div>
 </main>
 
+<script src="/looks.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const SCREENS=[['door','開頭畫面'],['frame','揀相框'],['layout','揀版面'],['cam','影相'],['done','出相／付款']];
@@ -141,7 +199,87 @@ $('#login').onsubmit=e=>{e.preventDefault();KEY=$('#key').value.trim();try{sessi
 $('#logout').onclick=()=>logout();
 $('#refresh').onclick=load;
 document.querySelectorAll('#range button').forEach(b=>b.onclick=()=>{DAYS=+b.dataset.d;document.querySelectorAll('#range button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));load()});
-KEY?showApp():logout();
+
+/* ---------- tabs ---------- */
+let TAB='stats';
+function setTab(t){TAB=t;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+  $('#statsView').hidden=$('#statsBar').querySelector('#range').hidden=$('#refresh').hidden=t!=='stats';$('#studioView').hidden=t!=='studio';$('#err').textContent='';
+  if(t==='studio')studioInit();try{sessionStorage.setItem('mbTab',t)}catch(e){}}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+/* ---------- filter studio ---------- */
+const LABELS={exposure:'曝光',contrast:'對比',saturation:'飽和度',warmth:'色溫',tint:'色調',fade:'褪色',highlights:'高光',shadows:'陰影',grain:'顆粒',vignette:'暗角'};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let P=null,SEL=0,DIRTY=false,SRC=[],ORIG=false,started=false,raf=0;
+function dirty(v){DIRTY=v;$('#psave').textContent=v?'儲存到網站 •':'儲存到網站'}
+async function studioInit(){
+  if(started)return;started=true;
+  try{const j=await (await fetch('/api/config',{cache:'no-store'})).json();if(j.looks&&Array.isArray(j.looks.presets)&&j.looks.presets.length)P=j.looks.presets}catch(e){}
+  if(!P)P=clone(DEFAULT_LOOKS);
+  P.forEach(x=>{if(!Array.isArray(x.name))x.name=[String(x.name),String(x.name)];x.p=x.p||{}});
+  renderList();renderEd();await loadSamples();
+}
+async function loadSamples(){
+  let urls=[];try{urls=await (await fetch('/a/samples.json')).json()}catch(e){}
+  const imgs=await Promise.all(urls.slice(0,4).map(u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u})));
+  setSources(imgs.filter(Boolean));$('#useSamples').hidden=true;
+}
+function setSources(imgs){
+  SRC=imgs;const box=$('#prev');box.innerHTML='';box.classList.toggle('one',imgs.length===1);
+  for(const im of imgs){const W=imgs.length===1?Math.min(900,im.naturalWidth):480,H=Math.round(W*im.naturalHeight/im.naturalWidth),c=document.createElement('canvas');c.width=W;c.height=H;c._im=im;box.appendChild(c)}
+  if(!imgs.length)box.innerHTML='<p class="empty">示範相未載入，可以按「用自己張相試」。</p>';
+  paint();
+}
+function paint(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const p=ORIG?{}:(P[SEL]||{}).p;
+  for(const c of $('#prev').children){if(!c.getContext)continue;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(c._im,0,0,c.width,c.height);renderLook(x,c.width,c.height,p,1,c.width*7+c.height)}})}
+function renderList(){
+  $('#plist').innerHTML=P.map((x,i)=>`<div class="pitem" aria-current="${i===SEL}"><button type="button" class="pn" data-i="${i}">${esc(x.name[1]||x.name[0])}<small>${esc(x.name[0])}</small></button>${x.hidden?'<span class="tag">已隱藏</span>':''}<button type="button" class="ib" data-up="${i}" aria-label="向上" ${i<1?'disabled':''}>↑</button><button type="button" class="ib" data-dn="${i}" aria-label="向下" ${i>=P.length-1?'disabled':''}>↓</button></div>`).join('');
+}
+$('#plist').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.i!=null){SEL=+b.dataset.i;renderList();renderEd();paint();return}
+  const i=+(b.dataset.up??b.dataset.dn),j=b.dataset.up!=null?i-1:i+1;if(j<0||j>=P.length)return;
+  [P[i],P[j]]=[P[j],P[i]];if(SEL===i)SEL=j;else if(SEL===j)SEL=i;dirty(true);renderList()};
+function renderEd(){
+  const x=P[SEL],base=x.id==='none';
+  $('#ped').innerHTML=`<h2>調整：${esc(x.name[1]||x.name[0])}</h2>
+    <div class="names"><label>英文名<input id="nEn" maxlength="24" value="${esc(x.name[0])}"></label><label>中文名<input id="nZh" maxlength="24" value="${esc(x.name[1])}"></label></div>
+    ${base?'<p class="note">「原色」係冇濾鏡嘅相，只可以改名。</p>':LOOK_KEYS.map(([k,lo,hi])=>`<div class="sl"><label for="s_${k}">${LABELS[k]}</label><input type="range" id="s_${k}" data-k="${k}" min="${lo}" max="${hi}" step="1" value="${x.p[k]||0}"><button type="button" data-z="${k}" title="歸零">${x.p[k]||0}</button></div>`).join('')+
+    `<label class="chk"><input type="checkbox" id="cMono" ${(x.p.saturation||0)<=-100?'checked':''}>黑白</label><label class="chk"><input type="checkbox" id="cFish" ${x.p.fisheye?'checked':''}>魚眼</label>`}
+    <label class="chk"><input type="checkbox" id="cHide" ${x.hidden?'checked':''} ${base?'disabled':''}>隱藏（客人睇唔到，設定保留）</label>
+    <div class="row"><button type="button" class="plain" id="pdup">複製一個</button>${base?'':'<button type="button" class="plain" id="pdel">刪除</button>'}</div>`;
+  const ed=$('#ped');
+  ed.querySelector('#nEn').oninput=e=>{x.name[0]=e.target.value;dirty(true);renderList()};
+  ed.querySelector('#nZh').oninput=e=>{x.name[1]=e.target.value;dirty(true);renderList()};
+  ed.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{const k=r.dataset.k,v=+r.value;if(v)x.p[k]=v;else delete x.p[k];ed.querySelector(`[data-z="${k}"]`).textContent=v;
+    if(k==='saturation')ed.querySelector('#cMono').checked=v<=-100;dirty(true);paint()});
+  ed.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const k=b.dataset.z;delete x.p[k];ed.querySelector('#s_'+k).value=0;b.textContent=0;dirty(true);paint()});
+  const mono=ed.querySelector('#cMono');if(mono)mono.onchange=()=>{if(mono.checked)x.p.saturation=-100;else delete x.p.saturation;ed.querySelector('#s_saturation').value=x.p.saturation||0;ed.querySelector('[data-z="saturation"]').textContent=x.p.saturation||0;dirty(true);paint()};
+  const fish=ed.querySelector('#cFish');if(fish)fish.onchange=()=>{if(fish.checked)x.p.fisheye=true;else delete x.p.fisheye;dirty(true);paint()};
+  ed.querySelector('#cHide').onchange=e=>{if(e.target.checked)x.hidden=true;else delete x.hidden;dirty(true);renderList()};
+  ed.querySelector('#pdup').onclick=()=>addPreset(clone(x.p),[x.name[0]+' 2',x.name[1]+' 2']);
+  const del=ed.querySelector('#pdel');if(del)del.onclick=()=>{if(!confirm('刪除「'+(x.name[1]||x.name[0])+'」？'))return;P.splice(SEL,1);SEL=Math.max(0,SEL-1);dirty(true);renderList();renderEd();paint()};
+}
+function addPreset(p,name){if(P.length>=40){alert('最多 40 個濾鏡');return}P.splice(SEL+1,0,{id:'c'+Date.now().toString(36),name,p});SEL++;dirty(true);renderList();renderEd();paint()}
+$('#padd').onclick=()=>addPreset({},['New look','新濾鏡']);
+const hold=$('#hold');
+hold.onpointerdown=e=>{e.preventDefault();ORIG=true;paint()};
+['pointerup','pointerleave','pointercancel'].forEach(t=>hold.addEventListener(t,()=>{if(ORIG){ORIG=false;paint()}}));
+hold.oncontextmenu=e=>e.preventDefault();
+$('#upload').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{setSources([i]);$('#useSamples').hidden=false};i.src=URL.createObjectURL(f);e.target.value=''};
+$('#useSamples').onclick=loadSamples;
+$('#preset').onclick=()=>{if(!confirm('還原做原本嘅 11 個濾鏡？（要再按儲存先會影響網站）'))return;P=clone(DEFAULT_LOOKS);SEL=0;dirty(true);renderList();renderEd();paint()};
+$('#pexport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({looks:{presets:P}},null,1)],{type:'application/json'}));a.download='momentum-looks.json';a.click()};
+$('#psave').onclick=async()=>{const m=$('#pmsg');m.className='ok';m.textContent='儲存緊…';
+  try{const r=await fetch('/api/config',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+KEY},body:JSON.stringify({looks:{presets:P}})});
+    if(r.status===401){logout('密碼唔啱');return}
+    if(r.status===503){m.className='err';m.textContent='未接駁數據庫，暫時存唔到。可以先按「匯出 JSON」保留設定；喺 Vercel 加好 Upstash 之後再儲存。';return}
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();P=j.looks.presets;SEL=Math.min(SEL,P.length-1);dirty(false);renderList();renderEd();paint();m.textContent='已儲存 ✓ '+new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){m.className='err';m.textContent='儲存失敗，請再試。'}};
+addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
+let T0='stats';try{T0=sessionStorage.getItem('mbTab')||'stats'}catch(e){}
+KEY?(showApp(),setTab(T0)):logout();
 </script>
 </body>
 </html>

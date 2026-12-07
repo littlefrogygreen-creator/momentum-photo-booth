@@ -36,6 +36,9 @@ const head = `<!doctype html>
 `;
 // The artifact sets <title> inside the body; the head one above wins for search and link previews.
 // On the real site payments go through /api/checkout (the artifact keeps the simulated demo payment).
+// The booth and the owner's filter studio (/admin) must draw looks the same way.
+const engine = (await readFile(new URL('../public/looks.js', import.meta.url), 'utf8')).trim();
+if (!body.includes(engine)) throw new Error('build: looks engine in booth-body.html differs from public/looks.js');
 let page = body.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
 for (const [a, b] of [["PAYMENT={mode:'demo'", "PAYMENT={mode:'live'"], ["const SITE_URL='https://momentumbooth.com'", 'const SITE_URL=location.origin']]) {
   if (!page.includes(a)) throw new Error('build: marker missing: ' + a);
@@ -57,6 +60,7 @@ async function asset(buf, ext) {
   const urls = [];
   for (const b64 of parts) urls.push(await asset(Buffer.from(b64, 'base64'), 'jpg'));
   page = page.replace(m[0], 'const DEMO_JPG=' + JSON.stringify(urls) + ';');
+  await writeFile(new URL('samples.json', ASSET_DIR), JSON.stringify(urls)); // previews in the filter studio
   globalThis.PRELOAD = urls.map(u => `<link rel="preload" as="image" href="${u}">`).join('\n');
 }
 { // payment logos
