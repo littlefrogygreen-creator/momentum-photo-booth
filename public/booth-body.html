@@ -130,7 +130,7 @@ input[type=checkbox]{accent-color:var(--ink);width:17px;height:17px}
 .howto b{font-family:var(--f-hand);font-size:34px;line-height:.8}
 .ctrl{background:var(--card);border-radius:4px;padding:18px 16px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;width:170px;align-self:center}
 .ctrl .lbl{font-size:20px}
-.gobtn{width:72px;height:72px;border-radius:50%;border:2.5px solid var(--ink);background:var(--green);box-shadow:0 5px 0 var(--ink);transition:transform .08s, box-shadow .08s;flex:none}
+.gobtn{width:72px;height:72px;border-radius:50%;border:2.5px solid var(--ink);background:var(--yellow);box-shadow:0 5px 0 var(--ink);transition:transform .08s, box-shadow .08s;flex:none}
 .gobtn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .gobtn.red{background:var(--red)}
 .gobtn:disabled{opacity:.4;cursor:not-allowed}
@@ -196,8 +196,8 @@ input[type=text],select{width:100%;border:2px solid var(--ink);background:#FBFBF
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .savebar{display:flex;gap:10px;flex-wrap:wrap}
 .savebar .btn{flex:1}
-.bigsave{background:var(--green);font-size:19px;padding:12px 18px}
-.bigsave:hover{background:#7AD7A2}
+.bigsave{background:var(--yellow);font-size:19px;padding:12px 18px}
+.bigsave:hover{background:#FFE08A}
 @media (max-width:860px){.donegrid{grid-template-columns:minmax(0,1fr)}#doneStage #stage{max-height:62vh}}
 
 .modal{position:fixed;inset:0;background:rgba(20,20,18,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
@@ -249,7 +249,8 @@ input[type=text],select{width:100%;border:2px solid var(--ink);background:#FBFBF
 .unlock{display:flex;flex-direction:column;gap:8px;background:#FFF7DA;border:2px dashed var(--ink);border-radius:12px;padding:12px}
 .unlock .lock{margin:0}
 .lock-h{margin:0;font-family:var(--f-hand);font-size:26px;font-weight:700;text-align:center;line-height:1.1}
-.foot{width:100%;max-width:1100px;margin:48px auto 0;padding-top:10px;border-top:1.5px solid #DADAD3;display:flex;gap:2px 14px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:12px;line-height:1.6}
+.foot{width:100%;max-width:1100px;margin:88px auto 0;padding-top:10px;border-top:1.5px solid #DADAD3;display:flex;gap:clamp(6px,2.2vw,16px);flex-wrap:nowrap;white-space:nowrap;justify-content:center;color:var(--muted);font-size:clamp(10px,2.85vw,12px);line-height:1.6;overflow:hidden}
+.foot .lnk{flex:none}
 .foot .lnk{text-decoration:none}.foot .lnk:hover{text-decoration:underline}
 body{display:flex;flex-direction:column;min-height:100svh}
 main{flex:1 0 auto;width:100%}
@@ -676,9 +677,9 @@ const I18N={
  caption:['Caption','相底寫咩'],font:['Font','字體'],fTheme:['Frame default','跟相框'],fHand:['Handwritten','手寫'],fSans:['Sans','黑體'],fSerif:['Serif','明體'],fMono:['Typewriter','打字機'],
  date:['Date','日期'],printDate:['Print the date','印埋日期'],stickers:['Stickers · tap to add','貼紙 · 撳一下加落相'],
  size:['Size','大小'],angle:['Angle','角度'],front:['Bring to front','移到最前'],del:['Delete','刪除'],done:['Done','完成'],
- payBtn:['Keep it · HK$10','保存佢 · HK$10'],
- lockH:['Your strip is ready','你嘅相條沖好喇'],
- liveBtn:[p=>`Live strip video · +${p}`,p=>`動態相條短片 · +${p}`],liveIncl:['Live strip video · included with your pass','動態相條短片 · 通行證已包'],liveAgain:['Save Live strip video','儲存動態相條短片'],
+ payBtn:['Remove watermark · HK$10','去除水印 HK$10'],
+ lockH:['Your photo is ready','你嘅相沖好啦'],
+ liveBtn:[p=>`Live strip video · +${p}`,p=>`動態相片短片 · +${p}`],liveIncl:['Live strip video · included with your pass','動態相片短片 · 通行證已包'],liveAgain:['Save Live strip video','儲存動態相片短片'],
  saveVidTitle:['Press and hold the video, or use ⋮, to save it','長按短片，或者撳 ⋮ 儲存'],
  checkAgain:['Check again','再查一次'],payPendingBox:[o=>`We’re still confirming payment for ${o}. Your strip unlocks as soon as it arrives.`,o=>`仲確認緊訂單 ${o} 嘅付款，一收到就會解鎖。`],
  payErr_offline:['You’re offline. Check your connection and try again. Nothing was charged.','你而家冇網絡，請檢查連線再試。冇扣到錢。'],
@@ -691,37 +692,37 @@ const I18N={
  ost_paid:['Paid','已付款'],ost_pending:['Waiting for payment','等待付款'],ost_refunded:['Refunded','已退款'],
  refundCopy:['Copy refund request','複製退款申請'],refundCopied:['Copied. Paste it into an email to our support address (see Refunds).','已複製，請貼入電郵寄去客服（見「退款」）。'],
  refundText:[(id,a,d)=>`Refund request\nOrder: ${id}\nAmount: ${a}\nDate: ${d}\nReason: `,(id,a,d)=>`退款申請\n訂單：${id}\n金額：${a}\n日期：${d}\n原因：`],
- liveTitle:['Add a Live strip','加購動態相條'],liveLead:['A 6-second video of your strip: each photo pops in turn. Made for Instagram Story and Reels.','6 秒短片，相片逐張彈出，啱放 IG 限時動態同 Reels。'],
- liveMaking:[s=>`Making your video… ${s}s`,s=>`製作緊短片… ${s} 秒`],liveDone:['Live strip saved','動態相條已儲存'],liveUnsupported:['This browser can’t make videos. Try the latest Chrome or Safari.','呢個瀏覽器做唔到短片，請用最新版 Chrome 或 Safari。'],
+ liveTitle:['Add a Live strip','加購動態相片'],liveLead:['A 6-second video of your strip: each photo pops in turn. Made for Instagram Story and Reels.','6 秒短片，相片逐張彈出，啱放 IG 限時動態同 Reels。'],
+ liveMaking:[s=>`Making your video… ${s}s`,s=>`製作緊短片… ${s} 秒`],liveDone:['Live strip saved','動態相片已儲存'],liveUnsupported:['This browser can’t make videos. Try the latest Chrome or Safari.','呢個瀏覽器做唔到短片，請用最新版 Chrome 或 Safari。'],
  thanksH:['Kept.','保存咗。'],
  again:['Shoot another strip','再影一輯'],againCredits:[n=>`Shoot another · ${n} credit${n===1?'':'s'} left`,n=>`再影一輯 · 尚餘 ${n} 個額度`],againPass:[h=>`Shoot another · pass: ${h}h left`,h=>`再影一輯 · 通行證尚餘 ${h} 小時`],
- shareSite:['Send to a friend','傳畀朋友'],shareText:['I made a photo strip at Momentum Booth — try it:','我喺 Momentum Booth 影咗相條，你都試吓：'],linkCopied:['Link copied — paste it in a chat','已複製連結，貼去對話就得'],
+ shareSite:['Send to a friend','傳畀朋友'],shareText:['I made a photo strip at Momentum Booth — try it:','我喺 Momentum Booth 影咗相片，你都試吓：'],linkCopied:['Link copied — paste it in a chat','已複製連結，貼去對話就得'],
  getReady:['get ready…','準備…'],smile:['smile!','笑！'],
  quick:['Quick start','即刻影'],
  cmpNow:['Now','而家'],cmpAfter:['After you keep it','保存之後'],
  freeBy:[n=>`Unlock free · courtesy of ${n}`,n=>`免費解鎖 · ${n} 請客`],eventOk:[n=>`${n}: this strip is on the host`,n=>`${n}：呢輯由主辦方請客`],
- eventUsed:['This event’s free strip was already used on this device.','呢部機已經用咗今次活動嘅免費相條。'],
+ eventUsed:['This event’s free strip was already used on this device.','呢部機已經用咗今次活動嘅免費相片。'],
  eventBan:[n=>`Welcome to ${n}. Your first strip is on the host.`,n=>`歡迎嚟到 ${n}。第一輯由主辦方請客。`],
- payCancelled:['Payment cancelled. Your strip is still here.','已取消付款，你嘅相條仲喺度。'],
+ payCancelled:['Payment cancelled. Your strip is still here.','已取消付款，你嘅相片仲喺度。'],
  payPending:['Still confirming your payment. It unlocks as soon as it arrives.','仲確認緊你嘅付款，一收到就會解鎖。'],
  hostLink:['For hosts','活動主辦'],hostTitle:['Momentum Booth for your event','活動主辦：Momentum Booth'],
  hStep1:['1 · Treat your guests (optional)','1 · 請參加者影（選擇性）'],
- hStep1Lead:['Buy strips in advance and every guest’s first strip is free. You get an event code and a guest link right away.','預先買定相條，每位參加者第一輯免費。付款後即刻收到活動代碼同參加者連結。'],
+ hStep1Lead:['Buy strips in advance and every guest’s first strip is free. You get an event code and a guest link right away.','預先買定相片，每位參加者第一輯免費。付款後即刻收到活動代碼同參加者連結。'],
  hStep2:['2 · Print the poster','2 · 印海報'],
  hPackN:[n=>`${n} strips`,n=>`${n} 輯`],hPackSub:[p=>`${p} per guest strip`,p=>`每輯 ${p}`],
  hNeedName:['Enter the event name first','請先輸入活動名稱'],hBuy:[(n,p)=>`Buy ${n} strips · ${p}`,(n,p)=>`購買 ${n} 輯 · ${p}`],
  hBought:[c=>`Done! Event code ${c} is on the poster.`,c=>`完成！活動代碼 ${c} 已加入海報。`],
  hLeft:[(l,p)=>`${l} of ${p} strips left`,(l,p)=>`尚餘 ${l} / ${p} 輯`],hCopy:['Copy guest link','複製參加者連結'],hCopied:['Guest link copied','已複製參加者連結'],
- poolEmpty:['All strips for this event have been used. You can still keep yours from HK$10.','今次活動嘅免費相條已經用晒，你仍然可以 HK$10 起保存。'],
+ poolEmpty:['All strips for this event have been used. You can still keep yours from HK$10.','今次活動嘅免費相片已經用晒，你仍然可以 HK$10 起保存。'],
  nextGuest:['Next guest','下一位'],
  camDenied:['Camera access is blocked.<br>Allow the camera for this site in your browser settings, then try again — or use your phone camera or album below.','鏡頭權限被封鎖咗。<br>請喺瀏覽器設定容許呢個網站用鏡頭，再試一次；或者用下面嘅手機相機或相簿。'],tryAgain:['Try again','再試一次'],
  statsTitle:['Funnel on this device','呢部機嘅數據'],statsLead:['Counts from this device only (useful for a kiosk at an event). Live sites also send these to the server.','只計呢部機（活動現場嘅 kiosk 適用）。正式網站會同時傳去伺服器。'],
- statsRate:[r=>`Today: ${r}% of printed strips were kept`,r=>`今日：${r}% 沖印咗嘅相條有保存`],
+ statsRate:[r=>`Today: ${r}% of printed strips were kept`,r=>`今日：${r}% 沖印咗嘅相片有保存`],
  fVisit:['Visits','到訪'],fEnter:['Step inside','入去影相'],fQuick:['Quick start','即刻影'],fPhoto:['First photo','第一張相'],fPrinted:['Printed','沖印'],fSheet:['Opened payment','打開付款'],fPaid:['Paid','付款'],fCredit:['Used a credit/pass','用額度/通行證'],fEvent:['Host-paid','主辦方請客'],fLeft:['Left unpaid','未付款離開'],
  hostLead:['Guests scan a QR poster and shoot on their own phones. You can treat them to their first strip, then print the poster.','參加者掃 QR 海報，用自己手機影相。你可以請佢哋影第一輯，然後印海報。'],
  hEvent:['Event name','活動名稱'],hCode:['Event code (host pays for strips)','活動代碼（由主辦方請客）'],hLink:['Booth link','相機網址'],hDownload:['Download poster','下載海報'],
- doorValue:['Try every frame free · pay only for the strip you keep','所有相框免費試 · 只為想保存嘅相條付款'],
- perk1:['HD strip, print-ready, no watermark','高清無水印相條，可直接沖印'],perk2:['Instagram Story version included','附送 IG 限時動態尺寸'],perk3:['Saved in “My strips” to download again any time','存入「我的相條」，隨時再下載'],
+ doorValue:['Try every frame free · pay only for the strip you keep','所有相框免費試 · 只為想保存嘅相片付款'],
+ perk1:['HD strip, print-ready, no watermark','高清無水印相片，可直接沖印'],perk2:['Instagram Story version included','附送 IG 限時動態尺寸'],perk3:['Saved in “My strips” to download again any time','存入「我的相片」，隨時再下載'],
  howPay:['Pay with','付款方式'],
  plan_single:['1 strip','1 輯'],plan_single_sub:['Just this strip','只解鎖呢一輯'],
  plan_pack3:['3 strips','3 輯套票'],plan_pack3_sub:[p=>`${p} each · reshoots or friends, never expires`,p=>`每輯 ${p} · 重影或者朋友用，冇到期日`],
@@ -731,9 +732,9 @@ const I18N={
  fine:['By paying you agree to our <button type="button" class="lnk" data-doc="terms">Terms</button> and <button type="button" class="lnk" data-doc="refund">Refund policy</button>.','付款即表示你同意<button type="button" class="lnk" data-doc="terms">使用條款</button>同<button type="button" class="lnk" data-doc="refund">退款政策</button>。'],
  useCredit:[n=>`Unlock with 1 credit (${n} left)`,n=>`用 1 個額度解鎖（尚餘 ${n}）`],usePass:['Unlock with your 24h pass','用 24 小時通行證解鎖'],
  creditUsed:[n=>`Unlocked · ${n} credit${n===1?'':'s'} left`,n=>`已解鎖 · 尚餘 ${n} 個額度`],passOn:['Unlocked with your 24h pass','已用 24 小時通行證解鎖'],
- receipt:[id=>`Order ${id} · saved in My strips on this device`,id=>`訂單 ${id} · 已存入「我的相條」`],
+ receipt:[id=>`Order ${id} · saved in My strips on this device`,id=>`訂單 ${id} · 已存入「我的相片」`],
  leaveTitle:['Leave without keeping this strip?','唔保存就走？'],leaveLead:['Once you start a new strip, this one can’t be recovered.','開始新一輯之後，呢輯相就搵唔返。'],leaveGo:['Leave anyway','照樣離開'],
- mine:['My strips','我的相條'],mineLead:['Strips you’ve paid for are kept on this device. Tap one to download it again.','已付款嘅相條會存喺呢部機，撳一下可以再下載。'],mineEmpty:['Nothing here yet. Strips you unlock will appear here.','暫時未有。解鎖咗嘅相條會出現喺呢度。'],
+ mine:['My strips','我的相片'],mineLead:['Strips you’ve paid for are kept on this device. Tap one to download it again.','已付款嘅相片會存喺呢部機，撳一下可以再下載。'],mineEmpty:['Nothing here yet. Strips you unlock will appear here.','暫時未有。解鎖咗嘅相片會出現喺呢度。'],
  terms:['Terms','條款'],privacy:['Privacy','私隱'],refund:['Refunds','退款'],contact:['Contact','聯絡我們'],
  lockNote:['The watermark comes off when you keep it, and you also get an Instagram Story version.','保存後會去走水印，仲送埋 IG 限時動態版。'],
  saveHD:['Save HD photo','儲存高清相'],story:['Share to Instagram Story','分享去 IG 限時動態'],
@@ -744,7 +745,7 @@ const I18N={
  q3:['Do I redo the whole strip if one shot is off?','影錯一張要唔要成條重影？'],a3:['No. On the shooting screen, tap that slot, then “Reshoot” or “Replace”.','唔使。喺影相頁撳嗰一格，再撳「重影呢格」或者「換相」。'],
  q4:['How many shots can I take?','可以影幾多格？'],a4:['1, 2, 3, 4 or 6. Pick under “Layout”. Changing the layout keeps the photos you already took.','1、2、3、4 或 6 格都得，喺「版面」度揀。轉版面唔會清走已影嘅相。'],
  gotIt:['Got it','明白'],
- payTitle:['Keep your strip','保存你嘅相條'],payLead:['HK$10 per strip. Paying unlocks the watermark-free HD photo and Instagram Story sharing.','每輯相 HK$10。付款後解鎖無水印高清相同 IG 限時動態分享。'],
+ payTitle:['Remove the watermark','去除水印'],payLead:['HK$10 per strip. Paying unlocks the watermark-free HD photo and Instagram Story sharing.','每輯相 HK$10。付款後解鎖無水印高清相同 IG 限時動態分享。'],
  testNote:['Test mode: real payments aren’t connected yet. “Pay” only simulates success and charges nothing.','測試模式：仲未接駁真實收款。撳「付款」只會模擬成功，唔會收錢。'],
  cancel:['Cancel','取消'],pickMethod:['Choose a method first','揀咗付款方式先'],
  payWith:[(m,p)=>`Pay ${p} with ${m}`,(m,p)=>`用 ${m} 付 ${p}`],processing:['Processing…','處理中…'],retry:['Try again','再試一次'],
@@ -1154,7 +1155,11 @@ function pick(kind,val){
   draw();persist();
 }
 function buildThemeGrid(){const box=$('#themeGrid');box.innerHTML='';THEMES.forEach(th=>{const cv=renderBase(90/L.H,{theme:th,fill:'#A9A9A3'});box.append(chip('theme',th.id,'thm',[cv],nm('theme',th)))});syncLabels()}
-function buildLayoutGrid(){const box=$('#layoutGrid');box.innerHTML='';LAYOUTS.forEach(ld=>{const Lx=buildL(ld.id,themeDef());const cv=renderBase(Math.min(74/Lx.H,100/Lx.W),{L:Lx,theme:themeDef(),fill:i=>['#FFD45C','#E5484D','#5CC88A','#7AA7F0','#C9A0F0','#F2A35B'][i%6]});box.append(chip('layout',ld.id,'lay',[cv],nm('layout',ld)))})}
+const toneCache={};
+function slotTone(th){if(toneCache[th.id])return toneCache[th.id];const sc=.25,Lt=buildL('strip4',th),r=Lt.slots[0],c=renderBase(sc,{L:Lt,theme:th,fill:'#808080'}),x=c.getContext('2d');
+  const pts=[[r.x-3,r.y+r.h/2],[r.x+r.w/2,r.y-3],[r.x+r.w+3,r.y+r.h/2]];let sum=0;pts.forEach(([px,py])=>{const d=x.getImageData(Math.max(0,px*sc|0),Math.max(0,py*sc|0),1,1).data;sum+=.299*d[0]+.587*d[1]+.114*d[2]});
+  return toneCache[th.id]=(sum/pts.length)>128?'#1D1D1B':'#FFFFFF'}
+function buildLayoutGrid(){const box=$('#layoutGrid');box.innerHTML='';LAYOUTS.forEach(ld=>{const Lx=buildL(ld.id,themeDef());const cv=renderBase(Math.min(74/Lx.H,100/Lx.W),{L:Lx,theme:themeDef(),fill:slotTone(themeDef())});box.append(chip('layout',ld.id,'lay',[cv],nm('layout',ld)))})}
 function buildShapeGrid(){const box=$('#shapeGrid');box.innerHTML='';SHAPES.forEach(sh=>{const w=document.createElement('span');w.innerHTML=`<svg viewBox="0 0 44 34" fill="#F8CFD6" stroke="#1D1D1B" stroke-width="2.2" stroke-linejoin="round">${sh.svg}</svg>`;box.append(chip('shape',sh.id,'shp',[w.firstChild],nm('shape',sh)))})}
 function buildFilterGrid(){const box=$('#filterGrid');box.innerHTML='';const p=S.photos.find(Boolean)||DEMOS[0];
   FILTERS.forEach(f=>{const cv=document.createElement('canvas');cv.width=112;cv.height=84;const x=cv.getContext('2d');const sw=p.src.width,sh=p.src.height;let cw=sw,ch=sw*.75;if(ch>sh){ch=sh;cw=sh/.75}x.drawImage(p.src,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,112,84);if(f.id!=='none'){const im=x.getImageData(0,0,112,84);applyFilter(im,f.id,1);x.putImageData(im,0,0)}if(f.id==='fisheye')fisheye(x,112,84);box.append(chip('filter',f.id,'',[cv],nm('filter',f)))});syncLabels()}
@@ -1446,8 +1451,8 @@ const DOCS={
 <h4>7. Law</h4><p>These terms are governed by the laws of the Hong Kong SAR.</p>`,
 `<h3>使用條款</h3><p class="lead">最後更新：[日期]</p>
 <h4>1. 我哋係邊個</h4><p>Momentum Booth 由香港 <span class="ph">[公司名稱]</span> 營運（商業登記號碼 <span class="ph">[號碼]</span>）。</p>
-<h4>2. 服務內容</h4><p>影相同試用所有相框、版面同濾鏡全部免費。付款解鎖後，你會得到該輯相條嘅無水印高清版同 IG 限時動態版。</p>
-<h4>3. 價錢</h4><p>以港幣計算，付款前會清楚顯示。每輯相條 HK$10，你決定保存時先付款。已保存相條嘅動態相條短片 HK$5。唔設預付，亦唔會保留任何餘額。</p>
+<h4>2. 服務內容</h4><p>影相同試用所有相框、版面同濾鏡全部免費。付款解鎖後，你會得到該輯相片嘅無水印高清版同 IG 限時動態版。</p>
+<h4>3. 價錢</h4><p>以港幣計算，付款前會清楚顯示。每輯相片 HK$10，你決定保存時先付款。已保存相片嘅動態相片短片 HK$5。唔設預付，亦唔會保留任何餘額。</p>
 <h4>4. 你嘅相片</h4><p>相片只存喺你部機，版權屬於你。請勿未經同意拍攝或上載他人相片，或任何違法內容。</p>
 <h4>5. 付款</h4><p>付款由我哋嘅支付平台處理，我哋唔會見到或者儲存你嘅完整信用卡資料。</p>
 <h4>6. 責任</h4><p>服務按現狀提供。任何一次購買，我哋嘅總責任以你所付金額為上限。</p>
@@ -1458,9 +1463,9 @@ const DOCS={
 <h4>On your device</h4><p>We store your language, frame choices, credits and purchased strips in your browser’s storage. Clearing your browser data removes them.</p>
 <h4>Contact</h4><p>Questions or requests about your data: <span class="ph">[support email]</span>.</p>`,
 `<h3>私隱政策</h3><p class="lead">最後更新：[日期]</p>
-<h4>相片</h4><p>影相同編輯全部喺你嘅瀏覽器入面進行，唔會上載到我哋嘅伺服器。已付款嘅相條會存喺你自己部機，方便你再下載。</p>
+<h4>相片</h4><p>影相同編輯全部喺你嘅瀏覽器入面進行，唔會上載到我哋嘅伺服器。已付款嘅相片會存喺你自己部機，方便你再下載。</p>
 <h4>付款</h4><p>付款時，支付平台會收到處理付款所需嘅資料。我哋只會收到訂單編號、金額、付款方式類別同時間。</p>
-<h4>你部機上面</h4><p>我哋會喺瀏覽器儲存你嘅語言、相框選擇、額度同已購買嘅相條。清除瀏覽器資料就會刪除。</p>
+<h4>你部機上面</h4><p>我哋會喺瀏覽器儲存你嘅語言、相框選擇、額度同已購買嘅相片。清除瀏覽器資料就會刪除。</p>
 <h4>聯絡</h4><p>有關個人資料嘅查詢：<span class="ph">[客服電郵]</span>。</p>`],
  refund:[`<h3>Refund Policy</h3><p class="lead">Last updated: [date]</p>
 <h4>We refund in full if</h4><ul><li>you were charged but the strip didn’t unlock, and we can’t fix it within 3 business days;</li><li>you were charged twice for the same order;</li><li>you bought a Live strip video and your device couldn’t create it;</li></ul>
@@ -1468,10 +1473,10 @@ const DOCS={
 <h4>How to ask</h4><p>Email <span class="ph">[support email]</span> within 7 days with your order number (shown on your receipt and in “My strips”). We reply within 2 business days. Approved refunds go back to the original payment method; how long it takes to arrive depends on the payment provider, usually 5–10 business days.</p>
 <h4>Lost your photo?</h4><p>Open “My strips” at the bottom of the page on the same device to download it again for free.</p>`,
 `<h3>退款政策</h3><p class="lead">最後更新：[日期]</p>
-<h4>以下情況全數退款</h4><ul><li>已扣款但相條冇解鎖，而我哋喺 3 個工作天內未能解決；</li><li>同一張訂單被重複扣款；</li><li>購買咗動態相條短片，但你部機未能製作出嚟；</li></ul>
-<h4>以下情況不設退款</h4><ul><li>已解鎖並下載嘅相條（數碼產品即時交付）；</li></ul>
-<h4>點樣申請</h4><p>請於 7 日內電郵 <span class="ph">[客服電郵]</span>，附上訂單編號（收據同「我的相條」都有顯示）。我哋會喺 2 個工作天內回覆。批核後會退回原付款方式，到賬時間視乎支付平台，一般 5 至 10 個工作天。</p>
-<h4>唔見咗相？</h4><p>用同一部機打開頁面底部嘅「我的相條」，就可以免費再下載。</p>`],
+<h4>以下情況全數退款</h4><ul><li>已扣款但相片冇解鎖，而我哋喺 3 個工作天內未能解決；</li><li>同一張訂單被重複扣款；</li><li>購買咗動態相片短片，但你部機未能製作出嚟；</li></ul>
+<h4>以下情況不設退款</h4><ul><li>已解鎖並下載嘅相片（數碼產品即時交付）；</li></ul>
+<h4>點樣申請</h4><p>請於 7 日內電郵 <span class="ph">[客服電郵]</span>，附上訂單編號（收據同「我的相片」都有顯示）。我哋會喺 2 個工作天內回覆。批核後會退回原付款方式，到賬時間視乎支付平台，一般 5 至 10 個工作天。</p>
+<h4>唔見咗相？</h4><p>用同一部機打開頁面底部嘅「我的相片」，就可以免費再下載。</p>`],
  contact:[`<h3>Contact</h3><p>Email <span class="ph">[support email]</span>. Include your order number if your question is about a payment. We reply within 2 business days.</p><p>Instagram: <span class="ph">[@handle]</span></p>`,
 `<h3>聯絡我們</h3><p>電郵 <span class="ph">[客服電郵]</span>。如果係付款相關問題，請附上訂單編號。我哋會喺 2 個工作天內回覆。</p><p>Instagram：<span class="ph">[@帳號]</span></p>`],
 };
