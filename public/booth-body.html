@@ -339,6 +339,20 @@ body.kiosk #langBtn{font-size:16px;padding:6px 14px}
 #receipt{display:none!important}
 html[lang="zh-Hant"] body{font-weight:300}
 html[lang="zh-Hant"] .btn,html[lang="zh-Hant"] b,html[lang="zh-Hant"] strong,html[lang="zh-Hant"] h2,html[lang="zh-Hant"] h3,html[lang="zh-Hant"] .lock-h,html[lang="zh-Hant"] .status,html[lang="zh-Hant"] .lay-h,html[lang="zh-Hant"] .look-h,html[lang="zh-Hant"] .label2,html[lang="zh-Hant"] .chip[aria-pressed="true"]{font-weight:500}
+/* bottom bar on the result screen: pay button, then two even options under it (all widths) */
+.mbar{flex-direction:column;align-items:center;gap:10px}
+.mbar > *{width:min(100%,520px)}
+.mbar .btn{flex:none}
+.mopts{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 14px;box-sizing:border-box}
+.mopts .btn{font-size:15px;padding:9px 10px}
+body.on-done .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--paper);border-top:2.5px solid var(--ink);
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+body.on-done.has-mbar{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+/* before payment the result screen is one fixed page: the strip fits above the bar, nothing scrolls */
+body.done-lock{overflow:hidden;height:100svh}
+body.done-lock .tools,body.done-lock .foot{display:none}
+body.done-lock .donegrid{grid-template-columns:minmax(0,1fr)}
+body.done-lock #doneStage #stage{max-height:calc(100svh - 330px)}
 @keyframes nudge{0%,100%{transform:none}50%{transform:translateY(-4px)}}
 .nudge{animation:nudge 1s ease-in-out 3}
 @media (prefers-reduced-motion:reduce){.nudge{animation:none}}
@@ -391,7 +405,6 @@ html[lang="zh-Hant"] .btn,html[lang="zh-Hant"] b,html[lang="zh-Hant"] strong,htm
   </div>
   <p class="eventban" id="eventBan" hidden></p>
   <div class="quick" hidden><button class="btn yel" id="quickBtn" type="button" data-i18n="quick">Quick start</button></div>
-  <p class="door-value" data-i18n="doorValue"></p>
 </section>
 
 <section class="scr" id="scr-frame" hidden>
@@ -521,7 +534,7 @@ html[lang="zh-Hant"] .btn,html[lang="zh-Hant"] b,html[lang="zh-Hant"] strong,htm
         <div class="row"><button class="btn small" id="stFront" type="button" data-i18n="front">Bring to front</button><button class="btn small" id="stDel" type="button" data-i18n="del">Delete</button><button class="btn small" id="stDone" type="button" data-i18n="done">Done</button></div>
       </div>
       <div class="pending" id="pendingBox" hidden><p id="pendingTxt"></p><button class="btn small" id="pendingRetry" type="button" data-i18n="checkAgain">Check again</button></div>
-      <div class="unlock" id="lockedBar">
+      <div class="unlock" id="lockedBar" style="display:none">
         <p class="lock-h" data-i18n="lockH"></p>
         <button class="btn bigsave" id="payBtn" type="button">Pay HK$10 for HD</button>
       </div>
@@ -547,8 +560,8 @@ html[lang="zh-Hant"] .btn,html[lang="zh-Hant"] b,html[lang="zh-Hant"] strong,htm
         <button class="btn" id="liveBtn" type="button"></button>
       </div>
       <div class="row">
-        <button class="btn small" id="changeFrame" type="button" data-i18n="changeFrame">Change frame</button>
-        <button class="btn small" id="reshoot" type="button" data-i18n="reshoot">Shoot again</button>
+        <button class="btn small" id="changeFrame" type="button" data-i18n="changeFrame" hidden>Change frame</button>
+        <button class="btn small" id="reshoot" type="button" data-i18n="reshoot" hidden>Shoot again</button>
         <button class="btn small" id="stClear" type="button" data-i18n="clearSt" hidden>Clear stickers</button>
         <button class="btn yel" id="nextGuest" type="button" data-i18n="nextGuest" hidden>Next guest</button>
       </div>
@@ -640,7 +653,10 @@ html[lang="zh-Hant"] .btn,html[lang="zh-Hant"] b,html[lang="zh-Hant"] strong,htm
 </div></div>
 <div class="modal" id="docModal" role="dialog" aria-modal="true" hidden><div class="card doc"><div id="docBody"></div><button class="btn" id="docClose" type="button" data-i18n="close">Close</button></div></div>
 <div class="modal" id="mineModal" role="dialog" aria-modal="true" hidden><div class="card"><h3 data-i18n="mine"></h3><div class="mine" id="mineList"></div><button class="btn" id="mineClose" type="button" data-i18n="close">Close</button></div></div>
-<div class="mbar" id="mbar" hidden><button class="btn bigsave" id="mbarBtn" type="button"></button></div>
+<div class="mbar" id="mbar" hidden>
+  <button class="btn bigsave" id="mbarBtn" type="button"></button>
+  <div class="mopts" id="mopts" hidden><button class="btn" id="mChange" type="button" data-i18n="changeFrame">Change frame</button><button class="btn" id="mReshoot" type="button" data-i18n="reshoot">Shoot again</button></div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -684,7 +700,7 @@ const I18N={
  size:['Size','大小'],angle:['Angle','角度'],front:['Bring to front','移到最前'],del:['Delete','刪除'],done:['Done','完成'],
  payBtn:['Remove watermark · HK$10','去除水印 HK$10'],
  lockH:['Your photo is ready','你嘅相沖好啦'],
- liveBtn:[p=>`Live strip video · +${p}`,p=>`動態相片短片 · +${p}`],liveIncl:['Live strip video · included with your pass','動態相片短片 · 通行證已包'],liveAgain:['Save Live strip video','儲存動態相片短片'],
+ liveBtn:[p=>`Live photo video · +${p}`,p=>`Live 動態相片 · +${p}`],liveIncl:['Live strip video · included with your pass','動態相片短片 · 通行證已包'],liveAgain:['Save Live photo video','儲存 Live 動態相片'],
  saveVidTitle:['Press and hold the video, or use ⋮, to save it','長按短片，或者撳 ⋮ 儲存'],
  checkAgain:['Check again','再查一次'],payPendingBox:[o=>`We’re still confirming payment for ${o}. Your strip unlocks as soon as it arrives.`,o=>`仲確認緊訂單 ${o} 嘅付款，一收到就會解鎖。`],
  payErr_offline:['You’re offline. Check your connection and try again. Nothing was charged.','你而家冇網絡，請檢查連線再試。冇扣到錢。'],
@@ -727,7 +743,7 @@ const I18N={
  hostLead:['Guests scan a QR poster and shoot on their own phones. You can treat them to their first strip, then print the poster.','參加者掃 QR 海報，用自己手機影相。你可以請佢哋影第一輯，然後印海報。'],
  hEvent:['Event name','活動名稱'],hCode:['Event code (host pays for strips)','活動代碼（由主辦方請客）'],hLink:['Booth link','相機網址'],hDownload:['Download poster','下載海報'],
  doorValue:['Try every frame free · pay only for the strip you keep','所有相框免費試 · 只為想保存嘅相片付款'],
- perk1:['HD strip, print-ready, no watermark','高清無水印相片，可直接沖印'],perk2:['Instagram Story version included','附送 IG 限時動態尺寸'],perk3:['Kept in “My strips” on this phone for 7 days','喺呢部手機「我的相片」保留 7 日'],
+ perk1:['HD strip, print-ready, no watermark','高清無水印相片，可直接沖印'],perk2:['Instagram Story version included','附送 IG 限時動態尺寸'],perk3:['A Live photo video version is also available','另外可以提取 Live 動態相片版本'],
  howPay:['Pay with','付款方式'],
  plan_single:['1 strip','1 輯'],plan_single_sub:['Just this strip','只解鎖呢一輯'],
  plan_pack3:['3 strips','3 輯套票'],plan_pack3_sub:[p=>`${p} each · reshoots or friends, never expires`,p=>`每輯 ${p} · 重影或者朋友用，冇到期日`],
@@ -1206,7 +1222,11 @@ function updateMbar(){
   else if(S.scr==='layout'){b.textContent=t('mLayout');b.disabled=false}
   else if(S.scr==='cam'){b.textContent=t('toPrint');b.disabled=shooting||realCount()===0}
   else if(S.scr==='done'){b.textContent=S.paid?t('saveHD'):payLabel();b.disabled=false}
+  const done=S.scr==='done';$('#mopts').hidden=!done;document.body.classList.toggle('on-done',done);
+  document.body.classList.toggle('done-lock',done&&!S.paid);
 }
+$('#mChange').onclick=()=>$('#changeFrame').click();
+$('#mReshoot').onclick=()=>$('#reshoot').click();
 $('#mbarBtn').onclick=()=>{if(S.scr==='frame')show('layout');else if(S.scr==='layout')afterLayout();else if(S.scr==='cam')show('done',{print:true});else if(S.scr==='done')(S.paid?save():payAction())};
 $('#enterBtn').onclick=()=>show('frame');
 $('#backBtn').onclick=()=>{const i=ORDER.indexOf(S.scr);if(i>0)guardLeave(()=>show(ORDER[i-1]))};
