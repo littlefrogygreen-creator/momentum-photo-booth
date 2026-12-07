@@ -5,20 +5,23 @@ import Stripe from 'stripe';
 import { priceFor } from '../lib/plans.js';
 import { saveOrder } from '../lib/store.js';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-const SITE = process.env.SITE_URL; // e.g. https://momentumbooth.com
+// Created on first use so the site still loads before the Stripe key is set in Vercel.
+let _stripe;
+const stripeClient = () => (_stripe ||= new Stripe(process.env.STRIPE_SECRET_KEY));
+const SITE = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : ''); // e.g. https://momentumbooth.com
 
 const METHOD_TYPES = { alipayhk: ['alipay'], wechatpay: ['wechat_pay'] }; // everything else → card
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
+  if (!process.env.STRIPE_SECRET_KEY || !process.env.UPSTASH_REDIS_REST_URL) return res.status(503).json({ error: 'payments_not_open' });
   const { plan: planId, method, promo } = req.body || {};
   const p = priceFor(planId, promo);
   if (!p) return res.status(400).json({ error: 'unknown_plan' });
 
   const orderId = 'MB-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
   const types = METHOD_TYPES[method] || ['card'];
-  const session = await stripe.checkout.sessions.create({
+  const session = await stripeClient().checkout.sessions.create({
     mode: 'payment',
     payment_method_types: types,
     ...(types.includes('wechat_pay') ? { payment_method_options: { wechat_pay: { client: 'web' } } } : {}),

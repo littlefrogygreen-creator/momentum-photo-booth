@@ -15,10 +15,10 @@ export default async function handler(req, res) {
     let body = req.body;
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
     const ev = String(body?.ev || '');
-    if (EVENTS.has(ev)) await cmd('HINCRBY', `stats:${day()}`, ev, 1);
+    if (EVENTS.has(ev) && URL_ && TOKEN) { try { await cmd('HINCRBY', `stats:${day()}`, ev, 1); } catch {} }
     return res.status(204).end();
   }
-  if (req.query.key !== process.env.STATS_KEY) return res.status(403).end();
+  if (!process.env.STATS_KEY || req.query.key !== process.env.STATS_KEY) return res.status(403).end();
   const n = Math.min(60, Number(req.query.days) || 14), out = {};
   for (let i = 0; i < n; i++) { const d = day(Date.now() - i * 864e5); out[d] = (await cmd('HGETALL', `stats:${d}`)) || []; }
   res.setHeader('Cache-Control', 'no-store');

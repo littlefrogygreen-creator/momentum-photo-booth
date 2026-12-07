@@ -706,6 +706,7 @@ const I18N={
  payErr_offline:['You’re offline. Check your connection and try again. Nothing was charged.','你而家冇網絡，請檢查連線再試。冇扣到錢。'],
  payErr_timeout:['The payment page took too long to open. Nothing was charged. Please try again.','付款頁開得太耐，冇扣到錢，請再試一次。'],
  payErr_server:['We couldn’t start the payment. Nothing was charged. Try again or choose another method.','未能開始付款，冇扣到錢。請再試，或者揀另一個付款方式。'],
+ payErr_soon:['Payments open very soon. Nothing was charged.','付款功能即將開放，冇扣到錢。'],
  payErr_network:['We couldn’t reach the payment service. Nothing was charged. Please try again.','連唔到付款服務，冇扣到錢，請再試一次。'],
  orderLink:['Find my order','查訂單'],orderTitle:['Find my order','查訂單'],orderGo:['Look up','查詢'],orderMine:['Orders on this device','呢部機嘅訂單'],
  orderNone:['No orders on this device yet.','呢部機暫時未有訂單。'],orderBad:['Order numbers look like MB-XXXXXXXX. Check your receipt.','訂單編號好似 MB-XXXXXXXX 咁，請睇返收據。'],
@@ -1867,7 +1868,7 @@ $$('.modal').forEach((m,i)=>{const h=m.querySelector('h3');if(!h)return;h.id=h.i
 async function postJSON(url,body){
   if(navigator.onLine===false)throw{code:'offline'};
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
-  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal});if(!r.ok)throw{code:'server'};return await r.json()}
+  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal});if(!r.ok)throw{code:r.status===503?'soon':'server'};return await r.json()}
   catch(e){throw e&&e.code?e:{code:e&&e.name==='AbortError'?'timeout':'network'}}finally{clearTimeout(tm)}
 }
 function payError(e){return t('payErr_'+((e&&e.code)||'network'))}

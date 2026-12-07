@@ -4,7 +4,9 @@ import Stripe from 'stripe';
 import { getOrder, saveOrder, firstTime, setEvent } from '../lib/store.js';
 
 export const config = { api: { bodyParser: false } }; // signature check needs the raw body
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+// Created on first use so the site still loads before the Stripe key is set in Vercel.
+let _stripe;
+const stripeClient = () => (_stripe ||= new Stripe(process.env.STRIPE_SECRET_KEY));
 
 async function rawBody(req) {
   const chunks = [];
@@ -13,9 +15,10 @@ async function rawBody(req) {
 }
 
 export default async function handler(req, res) {
+  if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) return res.status(503).end();
   let event;
   try {
-    event = stripe.webhooks.constructEvent(await rawBody(req), req.headers['stripe-signature'], process.env.STRIPE_WEBHOOK_SECRET);
+    event = stripeClient().webhooks.constructEvent(await rawBody(req), req.headers['stripe-signature'], process.env.STRIPE_WEBHOOK_SECRET);
   } catch (e) {
     return res.status(400).send('bad signature');
   }

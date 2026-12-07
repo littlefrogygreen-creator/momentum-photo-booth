@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Snap a 4-cut photo strip right in your browser. 27 frames, filters and stickers. Try every frame free, keep your strip from HK$10.">
+<meta name="description" content="Snap a 4-cut photo strip right in your browser. Try every frame free, remove the watermark for HK$10.">
 <meta name="theme-color" content="#F6F6F2">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Momentum">
-<link rel="canonical" href="https://momentumbooth.com/">
+<link rel="canonical" href="https://momentum-photo-booth.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Momentum Booth">
 <meta property="og:title" content="Momentum Booth · Online photo booth">
-<meta property="og:description" content="Snap a 4-cut photo strip right in your browser. 27 frames, filters and stickers. Try every frame free, keep your strip from HK$10.">
-<meta property="og:url" content="https://momentumbooth.com/">
-<meta property="og:image" content="https://momentumbooth.com/og.png">
+<meta property="og:description" content="Snap a 4-cut photo strip right in your browser. Try every frame free, remove the watermark for HK$10.">
+<meta property="og:url" content="https://momentum-photo-booth.vercel.app/">
+<meta property="og:image" content="https://momentum-photo-booth.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -730,6 +730,7 @@ const I18N={
  payErr_offline:['You’re offline. Check your connection and try again. Nothing was charged.','你而家冇網絡，請檢查連線再試。冇扣到錢。'],
  payErr_timeout:['The payment page took too long to open. Nothing was charged. Please try again.','付款頁開得太耐，冇扣到錢，請再試一次。'],
  payErr_server:['We couldn’t start the payment. Nothing was charged. Try again or choose another method.','未能開始付款，冇扣到錢。請再試，或者揀另一個付款方式。'],
+ payErr_soon:['Payments open very soon. Nothing was charged.','付款功能即將開放，冇扣到錢。'],
  payErr_network:['We couldn’t reach the payment service. Nothing was charged. Please try again.','連唔到付款服務，冇扣到錢，請再試一次。'],
  orderLink:['Find my order','查訂單'],orderTitle:['Find my order','查訂單'],orderGo:['Look up','查詢'],orderMine:['Orders on this device','呢部機嘅訂單'],
  orderNone:['No orders on this device yet.','呢部機暫時未有訂單。'],orderBad:['Order numbers look like MB-XXXXXXXX. Check your receipt.','訂單編號好似 MB-XXXXXXXX 咁，請睇返收據。'],
@@ -1064,7 +1065,7 @@ const S={
 };
 /* Payment settings. Before going live: set mode to 'live' and point endpoint at your own backend.
    The backend uses the payment provider's secret key to create a HK$10 order, returns checkoutUrl, and confirms payment by webhook. Never put any key in the front end. */
-const PAYMENT={mode:'demo',price:10,currency:'HKD',endpoint:'/api/checkout'};
+const PAYMENT={mode:'live',price:10,currency:'HKD',endpoint:'/api/checkout'};
 const METHODS=[
   {id:'payme',name:'PayMe',tag:'PayMe'},{id:'fps',name:'FPS',zh:'轉數快 FPS',tag:'FPS'},
   {id:'alipayhk',name:'AlipayHK',tag:'Alipay'},{id:'wechatpay',name:'WeChat Pay HK',tag:'WeChat'},
@@ -1451,7 +1452,7 @@ function syncPaid(){
   updateMbar();
 }
 function againLabel(){if(passActive()){const h=Math.max(1,Math.round((ENT.passUntil-Date.now())/3600e3));return t('againPass',h)}return ENT.credits>0?t('againCredits',ENT.credits):t('again')}
-const SITE_URL='https://momentumbooth.com'; // placeholder until the real domain is set
+const SITE_URL=location.origin; // placeholder until the real domain is set
 $('#againBtn').onclick=()=>{track('again');S.photos=[];S.sel=0;S.stickers=[];S.selSticker=-1;lockAgain();show('cam')};
 $('#shareSite').onclick=async()=>{track('share_site');const data={title:'Momentum Booth',text:t('shareText'),url:SITE_URL};
   try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -1891,7 +1892,7 @@ $$('.modal').forEach((m,i)=>{const h=m.querySelector('h3');if(!h)return;h.id=h.i
 async function postJSON(url,body){
   if(navigator.onLine===false)throw{code:'offline'};
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
-  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal});if(!r.ok)throw{code:'server'};return await r.json()}
+  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal});if(!r.ok)throw{code:r.status===503?'soon':'server'};return await r.json()}
   catch(e){throw e&&e.code?e:{code:e&&e.name==='AbortError'?'timeout':'network'}}finally{clearTimeout(tm)}
 }
 function payError(e){return t('payErr_'+((e&&e.code)||'network'))}

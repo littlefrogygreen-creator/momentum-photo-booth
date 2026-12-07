@@ -3,10 +3,10 @@
 // the title, description, link-preview (Open Graph / WhatsApp / IG) tags and app icons.
 import { readFile, writeFile } from 'node:fs/promises';
 
-const SITE = process.env.SITE_URL || 'https://momentumbooth.com';
+const SITE = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://momentum-photo-booth.vercel.app');
 const body = await readFile(new URL('../public/booth-body.html', import.meta.url), 'utf8');
 const title = 'Momentum Booth · Online photo booth';
-const desc = 'Snap a 4-cut photo strip right in your browser. 27 frames, filters and stickers. Try every frame free, keep your strip from HK$10.';
+const desc = 'Snap a 4-cut photo strip right in your browser. Try every frame free, remove the watermark for HK$10.';
 
 const head = `<!doctype html>
 <html lang="en">
@@ -34,6 +34,12 @@ const head = `<!doctype html>
 <body>
 `;
 // The artifact sets <title> inside the body; the head one above wins for search and link previews.
-const html = head + body.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`) + '\n</body>\n</html>\n';
+// On the real site payments go through /api/checkout (the artifact keeps the simulated demo payment).
+let page = body.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
+for (const [a, b] of [["PAYMENT={mode:'demo'", "PAYMENT={mode:'live'"], ["const SITE_URL='https://momentumbooth.com'", 'const SITE_URL=location.origin']]) {
+  if (!page.includes(a)) throw new Error('build: marker missing: ' + a);
+  page = page.replace(a, b);
+}
+const html = head + page + '\n</body>\n</html>\n';
 await writeFile(new URL('../public/index.html', import.meta.url), html);
 console.log('public/index.html written', html.length, 'bytes');
