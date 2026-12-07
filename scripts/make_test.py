@@ -16,9 +16,7 @@ function testCrop(seed,mirror){
   if(mirror){x.translate(W,0);x.scale(-1,1)}x.drawImage(TEST_IMG,sx,sy,cw,ch,0,0,W,H);return c;
 }
 TEST_IMG.onload=()=>{
-  for(let i=0;i<6;i++)DEMOS[i]={id:'tdemo'+i,src:testCrop(i*17+3,i%2===1),demo:true};
-  S.photos=S.photos.map((p,i)=>p&&p.demo?DEMOS[i%6]:p);
-  baseKey='';S.gridsDirty=true;buildDoor();if(S.scr!=='door')draw();if(S.scr==='frame')buildGrids();
+  /* the door and previews keep the real sample photos; TEST_IMG only stands in for the camera */
 };
 TEST_IMG.src='data:image/jpeg;base64,__B64__';
 let testShot=0,fakeRAF=null;
