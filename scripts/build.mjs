@@ -1,7 +1,8 @@
 // node scripts/build.mjs  →  public/index.html
 // Wraps the booth page (as published in the claude.ai artifact) in a full document with
 // the title, description, link-preview (Open Graph / WhatsApp / IG) tags and app icons.
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 
 const SITE = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://momentum-photo-booth.vercel.app');
 const body = await readFile(new URL('../public/booth-body.html', import.meta.url), 'utf8');
@@ -40,6 +41,38 @@ for (const [a, b] of [["PAYMENT={mode:'demo'", "PAYMENT={mode:'live'"], ["const 
   if (!page.includes(a)) throw new Error('build: marker missing: ' + a);
   page = page.replace(a, b);
 }
+// Speed: big inline images become separate cached files, so the first paint needs only the small page.
+const ASSET_DIR = new URL('../public/a/', import.meta.url);
+await rm(ASSET_DIR, { recursive: true, force: true });
+await mkdir(ASSET_DIR, { recursive: true });
+async function asset(buf, ext) {
+  const name = createHash('sha256').update(buf).digest('hex').slice(0, 12) + '.' + ext;
+  await writeFile(new URL(name, ASSET_DIR), buf);
+  return '/a/' + name;
+}
+{ // sample photos
+  const m = page.match(/const DEMO_JPG=\[([^\]]*)\];/);
+  if (!m) throw new Error('build: DEMO_JPG missing');
+  const parts = m[1].split(',').map(x => x.trim().replace(/^'|'$/g, ''));
+  const urls = [];
+  for (const b64 of parts) urls.push(await asset(Buffer.from(b64, 'base64'), 'jpg'));
+  page = page.replace(m[0], 'const DEMO_JPG=' + JSON.stringify(urls) + ';');
+}
+{ // payment logos
+  const m = page.match(/const PAY_LOGOS=(\{.*?\});/);
+  if (!m) throw new Error('build: PAY_LOGOS missing');
+  const logos = JSON.parse(m[1]);
+  for (const [k, uri] of Object.entries(logos)) {
+    const mm = uri.match(/^data:image\/(svg\+xml|png);base64,(.*)$/);
+    if (mm) logos[k] = await asset(Buffer.from(mm[2], 'base64'), mm[1] === 'png' ? 'png' : 'svg');
+  }
+  page = page.replace(m[0], 'const PAY_LOGOS=' + JSON.stringify(logos) + ';');
+}
+// fonts load without holding up the first paint; the QR library is only needed later
+page = page.replace(/<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com\/css2[^"]*)">/, (_, u) =>
+  `<link rel="preload" as="style" href="${u}"><link rel="stylesheet" href="${u}" media="print" onload="this.media='all'">`);
+page = page.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>',
+  '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>');
 const html = head + page + '\n</body>\n</html>\n';
 await writeFile(new URL('../public/index.html', import.meta.url), html);
 console.log('public/index.html written', html.length, 'bytes');

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Momentum 後台</title>
+<style>
+:root{--bg:#F6F6F2;--card:#FFFFFF;--ink:#1D1D1B;--muted:#5E5E58;--line:#E2E2DA;--bar:#2F6FB0;--track:#EDEDE6;--warn:#B3261E;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161614;--card:#21211E;--ink:#F2F2EC;--muted:#A9A9A1;--line:#3A3A35;--bar:#6FA8DC;--track:#2E2E2A;--warn:#F2B8B5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161614;--card:#21211E;--ink:#F2F2EC;--muted:#A9A9A1;--line:#3A3A35;--bar:#6FA8DC;--track:#2E2E2A;--warn:#F2B8B5;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;padding:16px;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:0 auto;display:grid;gap:16px}
+h1{font-size:22px;margin:0}
+h2{font-size:16px;margin:0 0 10px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top .sp{flex:1}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);padding:6px 12px;font:inherit;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+button.plain{border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:10px;padding:6px 12px;font:inherit;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile b{display:block;font-size:26px;line-height:1.2}
+.tile span{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{font-size:12.5px;color:var(--muted);font-weight:600}
+.barcell{width:40%}
+.bar{height:10px;background:var(--track);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.scroll{overflow-x:auto}
+#daily td:first-child{white-space:nowrap}
+.empty{color:var(--muted);font-size:14px;margin:0}
+.login{max-width:380px;margin:12vh auto 0;display:grid;gap:12px}
+.login input{font:inherit;padding:10px 12px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink)}
+.login button{font:inherit;padding:10px 12px;border:0;border-radius:10px;background:#FFD45C;color:#1D1D1B;font-weight:700;cursor:pointer}
+.err{color:var(--warn);font-size:14px;margin:0}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+</style>
+</head>
+<body>
+<form class="login" id="login" hidden>
+  <h1>Momentum 後台</h1>
+  <input type="password" id="key" placeholder="後台密碼（STATS_KEY）" autocomplete="current-password" aria-label="後台密碼">
+  <button type="submit">登入</button>
+  <p class="err" id="loginErr"></p>
+</form>
+
+<main id="app" hidden>
+  <div class="top">
+    <h1>Momentum 後台</h1><span class="sp"></span>
+    <div class="seg" id="range"><button type="button" data-d="1">今日</button><button type="button" data-d="7" aria-pressed="true">7 日</button><button type="button" data-d="30">30 日</button></div>
+    <button type="button" class="plain" id="refresh">更新</button>
+    <button type="button" class="plain" id="logout">登出</button>
+  </div>
+  <p class="err" id="err"></p>
+  <div class="tiles" id="tiles"></div>
+  <section class="card"><h2>每日訂單同營業額</h2><div class="scroll" id="daily"></div></section>
+  <section class="card"><h2>流程：每一步有幾多人</h2><div id="funnel"></div></section>
+  <section class="card"><h2>每個畫面：平均停留時間同喺度離開嘅人</h2><div class="scroll" id="screens"></div><p class="note">「離開」= 客人喺呢個畫面關咗網頁或者轉咗去其他 app。</p></section>
+  <div class="grid2">
+    <section class="card"><h2>相框：出相同賣出</h2><div class="scroll" id="themes"></div></section>
+    <section class="card"><h2>版面：出相同賣出</h2><div class="scroll" id="layouts"></div></section>
+  </div>
+  <div class="grid2">
+    <section class="card"><h2>付款方式：揀咗同成功付款</h2><div class="scroll" id="methods"></div></section>
+    <section class="card"><h2>網頁載入速度</h2><div id="perf"></div><p class="note">由打開網頁到見到第一個畫面嘅時間，真實客人部機量度。</p></section>
+  </div>
+  <section class="card"><h2>最近訂單</h2><div class="scroll" id="recent"></div></section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const SCREENS=[['door','開頭畫面'],['frame','揀相框'],['layout','揀版面'],['cam','影相'],['done','出相／付款']];
+const METHODS={payme:'PayMe',fps:'FPS 轉數快',alipayhk:'AlipayHK',wechatpay:'WeChat Pay HK',octopus:'八達通',applepay:'Apple Pay',visa:'Visa',mastercard:'Mastercard',card:'信用卡',unknown:'未知'};
+const nice=id=>id==='unknown'?'未知':id.replace(/([a-z])([A-Z0-9])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
+const hk=c=>'HK$'+(c/100).toLocaleString('en-HK',{minimumFractionDigits:0,maximumFractionDigits:2});
+const pct=(a,b)=>b?Math.round(a/b*1000)/10+'%':'—';
+const secs=ms=>ms<60e3?Math.round(ms/1000)+' 秒':(Math.round(ms/6e3)/10)+' 分鐘';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let KEY='',DAYS=7;
+try{KEY=sessionStorage.getItem('mbKey')||''}catch(e){}
+
+function bar(v,max,title){const w=max?Math.max(1,v/max*100):0;return `<div class="bar" title="${esc(title)}"><i style="width:${w}%"></i></div>`}
+function sum(data,hash,field){let t=0;for(const d of data.days)t+=(data.perDay[d][hash]||{})[field]||0;return t}
+function merge(data,hash){const o={};for(const d of data.days)for(const [k,v] of Object.entries(data.perDay[d][hash]||{}))o[k]=(o[k]||0)+v;return o}
+
+function render(data){
+  const visits=sum(data,'stats','visit'),printed=sum(data,'stats','printed'),orders=sum(data,'orders','n'),cents=sum(data,'orders','cents');
+  const refunds=sum(data,'orders','refunds'),fcpN=sum(data,'perf','n'),fcp=fcpN?sum(data,'perf','fcp_ms')/fcpN:0;
+  const sesN=sum(data,'session','n'),ses=sesN?sum(data,'session','ms')/sesN:0;
+  $('#tiles').innerHTML=[[visits,'訪客'],[printed,'出咗相'],[orders,'訂單'],[hk(cents),'營業額'],[pct(orders,visits),'訪客→付款'],[pct(orders,printed),'出相→付款'],[sesN?secs(ses):'—','平均停留'],[fcpN?(Math.round(fcp/100)/10)+' 秒':'—','平均載入'],[refunds,'退款']]
+    .map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+
+  const rows=data.days.slice().reverse().map(d=>{const o=data.perDay[d].orders||{},s=data.perDay[d].stats||{};return [d.slice(5),s.visit||0,o.n||0,o.cents||0]});
+  const maxC=Math.max(1,...rows.map(r=>r[3]));
+  $('#daily').innerHTML=`<table><thead><tr><th>日期</th><th>訪客</th><th>訂單</th><th>營業額</th><th class="barcell"></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${hk(r[3])}</td><td class="barcell">${bar(r[3],maxC,r[0]+' '+hk(r[3]))}</td></tr>`).join('')}</tbody></table>`;
+
+  const st=merge(data,'stats');
+  const steps=[['visit','打開網頁'],['enter','入咗 booth'],['first_photo','影咗第一張'],['printed','出咗相'],['paysheet','打開付款'],['paid','付款成功']];
+  const top=Math.max(1,st.visit||0);
+  $('#funnel').innerHTML=`<table><tbody>${steps.map(([k,l],i)=>{const v=st[k]||0,prev=i?st[steps[i-1][0]]||0:v;return `<tr><td>${l}</td><td>${v}</td><td>${i?pct(v,prev):''}</td><td class="barcell">${bar(v,top,l+' '+v)}</td></tr>`}).join('')}</tbody></table>`;
+
+  const dw=merge(data,'dwell'),ex=merge(data,'exit'),maxE=Math.max(1,...SCREENS.map(([k])=>ex[k]||0));
+  $('#screens').innerHTML=`<table><thead><tr><th>畫面</th><th>平均停留</th><th>離開人數</th><th class="barcell"></th></tr></thead><tbody>${SCREENS.map(([k,l])=>{const n=dw[k+':n']||0,avg=n?dw[k+':ms']/n:0,e=ex[k]||0;return `<tr><td>${l}</td><td>${n?secs(avg):'—'}</td><td>${e}</td><td class="barcell">${bar(e,maxE,l+' 離開 '+e)}</td></tr>`}).join('')}</tbody></table>`;
+
+  const two=(el,printedH,soldH,label)=>{const p=merge(data,printedH),s=merge(data,soldH),keys=[...new Set([...Object.keys(p),...Object.keys(s)])].sort((a,b)=>(s[b]||0)-(s[a]||0)||(p[b]||0)-(p[a]||0));
+    const m=Math.max(1,...keys.map(k=>s[k]||0));
+    $(el).innerHTML=keys.length?`<table><thead><tr><th>${label}</th><th>出相</th><th>賣出</th><th>轉換</th><th class="barcell"></th></tr></thead><tbody>${keys.map(k=>`<tr><td>${esc(nice(k))}</td><td>${p[k]||0}</td><td>${s[k]||0}</td><td>${pct(s[k]||0,p[k]||0)}</td><td class="barcell">${bar(s[k]||0,m,nice(k)+' 賣出 '+(s[k]||0))}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">未有數據</p>'};
+  two('#themes','ptheme','otheme','相框');two('#layouts','playout','olayout','版面');
+
+  const pm=merge(data,'pmethod'),om=merge(data,'omethod'),mk=[...new Set([...Object.keys(pm),...Object.keys(om)])].sort((a,b)=>(om[b]||0)-(om[a]||0)||(pm[b]||0)-(pm[a]||0)),mm=Math.max(1,...mk.map(k=>om[k]||0));
+  $('#methods').innerHTML=mk.length?`<table><thead><tr><th>方式</th><th>揀咗</th><th>付款</th><th class="barcell"></th></tr></thead><tbody>${mk.map(k=>`<tr><td>${esc(METHODS[k]||k)}</td><td>${pm[k]||0}</td><td>${om[k]||0}</td><td class="barcell">${bar(om[k]||0,mm,(METHODS[k]||k)+' 付款 '+(om[k]||0))}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">未有數據</p>';
+
+  const pf=merge(data,'perf'),buckets=[['lt1','1 秒內'],['lt2','1–2 秒'],['lt3','2–3 秒'],['lt5','3–5 秒'],['gte5','5 秒以上']],pmx=Math.max(1,...buckets.map(([k])=>pf[k]||0));
+  $('#perf').innerHTML=pf.n?`<table><tbody>${buckets.map(([k,l])=>`<tr><td>${l}</td><td>${pf[k]||0}</td><td>${pct(pf[k]||0,pf.n)}</td><td class="barcell">${bar(pf[k]||0,pmx,l+' '+(pf[k]||0))}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">未有數據</p>';
+
+  $('#recent').innerHTML=data.recent.length?`<table><thead><tr><th>訂單</th><th>時間</th><th>金額</th><th>付款方式</th><th>相框</th><th>版面</th></tr></thead><tbody>${data.recent.map(o=>`<tr><td>${esc(o.id)}</td><td>${new Date(o.t).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${hk(o.amount||0)}</td><td>${esc(METHODS[o.method]||o.method)}</td><td>${esc(nice(o.theme))}</td><td>${esc(nice(o.layout))}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">未有訂單</p>';
+}
+
+async function load(){
+  $('#err').textContent='';
+  try{
+    const r=await fetch('/api/stats?days='+DAYS,{headers:{Authorization:'Bearer '+KEY}});
+    if(r.status===401){logout('密碼唔啱');return}
+    if(r.status===503){$('#err').textContent='未接駁數據庫：喺 Vercel 加入 Upstash 嘅 UPSTASH_REDIS_REST_URL 同 UPSTASH_REDIS_REST_TOKEN。';return}
+    if(!r.ok)throw new Error(r.status);
+    render(await r.json());
+  }catch(e){$('#err').textContent='讀取失敗，請再試。'}
+}
+function showApp(){$('#login').hidden=true;$('#app').hidden=false;load()}
+function logout(msg){KEY='';try{sessionStorage.removeItem('mbKey')}catch(e){}$('#app').hidden=true;$('#login').hidden=false;$('#loginErr').textContent=msg||''}
+$('#login').onsubmit=e=>{e.preventDefault();KEY=$('#key').value.trim();try{sessionStorage.setItem('mbKey',KEY)}catch(e){}showApp()};
+$('#logout').onclick=()=>logout();
+$('#refresh').onclick=load;
+document.querySelectorAll('#range button').forEach(b=>b.onclick=()=>{DAYS=+b.dataset.d;document.querySelectorAll('#range button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));load()});
+KEY?showApp():logout();
+</script>
+</body>
+</html>

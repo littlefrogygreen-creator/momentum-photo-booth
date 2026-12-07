@@ -4,6 +4,7 @@
 import Stripe from 'stripe';
 import { priceFor } from '../lib/plans.js';
 import { saveOrder } from '../lib/store.js';
+import { safeId } from '../lib/stats.js';
 
 // Created on first use so the site still loads before the Stripe key is set in Vercel.
 let _stripe;
@@ -15,7 +16,7 @@ const METHOD_TYPES = { alipayhk: ['alipay'], wechatpay: ['wechat_pay'] }; // eve
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
   if (!process.env.STRIPE_SECRET_KEY || !process.env.UPSTASH_REDIS_REST_URL) return res.status(503).json({ error: 'payments_not_open' });
-  const { plan: planId, method, promo } = req.body || {};
+  const { plan: planId, method, promo, theme, layout } = req.body || {};
   const p = priceFor(planId, promo);
   if (!p) return res.status(400).json({ error: 'unknown_plan' });
 
@@ -32,6 +33,7 @@ export default async function handler(req, res) {
     cancel_url: `${SITE}/?cancelled=1`,
   });
 
-  await saveOrder({ id: orderId, plan: planId, amount: p.amount, promo: p.promo, status: 'pending', sessionId: session.id, created: Date.now() });
+  await saveOrder({ id: orderId, plan: planId, amount: p.amount, promo: p.promo, status: 'pending', sessionId: session.id, created: Date.now(),
+    method: safeId(method), theme: safeId(theme), layout: safeId(layout) });
   res.json({ checkoutUrl: session.url, orderId });
 }

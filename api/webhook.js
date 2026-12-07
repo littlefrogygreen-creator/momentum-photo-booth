@@ -2,6 +2,7 @@
 // Env: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
 import Stripe from 'stripe';
 import { getOrder, saveOrder, firstTime, setEvent } from '../lib/store.js';
+import { recordOrder, recordRefund } from '../lib/stats.js';
 
 export const config = { api: { bodyParser: false } }; // signature check needs the raw body
 // Created on first use so the site still loads before the Stripe key is set in Vercel.
@@ -29,7 +30,10 @@ export default async function handler(req, res) {
   if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
     if (obj.payment_status === 'paid' && orderId) {
       const order = await getOrder(orderId);
-      if (order && order.status !== 'paid') await saveOrder({ ...order, status: 'paid', paidAt: Date.now(), paymentIntent: obj.payment_intent });
+      if (order && order.status !== 'paid') {
+        await saveOrder({ ...order, status: 'paid', paidAt: Date.now(), paymentIntent: obj.payment_intent });
+        try { await recordOrder(order); } catch {}
+      }
       // Host pack: create the event pool now that the money has arrived (valid for 30 days).
       if (order && obj.metadata?.kind === 'host') {
         const { HOST_PACKS } = await import('./host-checkout.js');
@@ -43,7 +47,10 @@ export default async function handler(req, res) {
     const pi = obj.payment_intent;
     if (obj.metadata?.orderId) {
       const order = await getOrder(obj.metadata.orderId);
-      if (order) await saveOrder({ ...order, status: 'refunded', refundedAt: Date.now(), paymentIntent: pi });
+      if (order && order.status !== 'refunded') {
+        await saveOrder({ ...order, status: 'refunded', refundedAt: Date.now(), paymentIntent: pi });
+        try { await recordRefund(order); } catch {}
+      }
     }
   }
   res.json({ ok: true });

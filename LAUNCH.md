@@ -37,3 +37,14 @@
 - 伺服器程式：`api/` 入面包括開單、確認收款、查訂單同匿名統計。
 - 付款方式官方 logo：`assets/pay-logos/`
 - 安全設定：只容許自己網站用鏡頭，並加入基本嘅安全標頭。
+
+## 後台（只限你自己）
+
+網址：`/admin`（例如 https://momentum-photo-booth.vercel.app/admin）
+
+1. 去 upstash.com 免費開一個 Redis 數據庫，複製 `UPSTASH_REDIS_REST_URL` 同 `UPSTASH_REDIS_REST_TOKEN`。
+2. 自己諗一個長密碼（最少 12 個字），做 `STATS_KEY`。
+3. Vercel → 你個 project → Settings → Environment Variables，加入以上三個，然後 Redeploy。
+4. 打開 `/admin`，輸入 `STATS_KEY` 登入。
+
+記錄嘅全部係匿名總數（冇相片、冇姓名、冇 IP）。訂單同營業額只會喺收款接駁好之後，由付款系統確認先計入。
