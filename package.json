@@ -1,0 +1,6 @@
+{
+  "name": "momentum-booth",
+  "private": true,
+  "type": "module",
+  "dependencies": { "stripe": "^17.0.0" }
+}

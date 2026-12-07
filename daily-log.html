@@ -1,0 +1,418 @@
+<title>Momentum Booth Daily Log</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Work+Sans:wght@400;600;700&family=Caveat:wght@700&display=swap">
+<style>
+/* Layout: a single reading column, newest day first; each day is one block with done / needs-you / next. */
+:root{
+  --paper:#F6F6F2; --card:#FFFFFF; --ink:#1D1D1B; --muted:#66665F; --line:#D9D9D1; --green:#2E8B57; --amber:#B7791F; --hi:#FFF3C4;
+  --f-body:"Work Sans","Noto Sans TC",system-ui,sans-serif; --f-display:"Jost","Work Sans",sans-serif; --f-hand:"Caveat",cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#15161A;--card:#1D1F24;--ink:#ECECE6;--muted:#A3A39A;--line:#33353C;--green:#6BCB8F;--amber:#E0B25A;--hi:#3A3320;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#15161A;--card:#1D1F24;--ink:#ECECE6;--muted:#A3A39A;--line:#33353C;--green:#6BCB8F;--amber:#E0B25A;--hi:#3A3320;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header h1{font-family:var(--f-display);font-weight:500;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(22px,4vw,30px);margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--muted)}
+header a{color:inherit}
+.day{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:20px 20px 8px}
+.day h2{margin:0 0 2px;font-family:var(--f-display);font-weight:500;font-size:22px}
+.day .when{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin:20px 0 8px;color:var(--muted)}
+h3.need{color:var(--amber)}
+ul{margin:0;padding-left:20px;display:grid;gap:6px}
+li{min-width:0}
+b{font-weight:700}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:6px;border:1.5px solid currentColor;vertical-align:1px}
+.tag.ok{color:var(--green)}.tag.wait{color:var(--amber)}
+.why{background:var(--hi);border-radius:10px;padding:12px 14px;margin:6px 0 4px}
+.why p{margin:0 0 6px}
+code{font-size:13px;background:var(--paper);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.hand{font-family:var(--f-hand);font-size:22px}
+</style>
+
+<main>
+<header>
+  <h1>Momentum Booth Daily Log</h1>
+  <p>每日自動改良記錄。最新一日喺最上面。網站預覽：<a href="https://claude.ai/artifact/FBUExKFGGknmWxQA3bxfZA">Momentum Booth</a></p>
+</header>
+
+<section class="day" id="d-2026-12-07d">
+  <h2>12 月 7 日（第四輪）· 改做逐輯付款、全部官方 logo</h2>
+  <div class="when">2026-12-07</div>
+
+  <h3>今日做咗</h3>
+  <ul>
+    <li><span class="tag ok">收錢</span><b>改為逐輯付款：</b>拎走 3 輯套票、24 小時通行證同額度制度。每輯相條影完，決定保存就付 HK$10；動態相條短片另加 HK$5。唔使預付，亦唔會保留任何餘額，所以唔需要資料庫儲存客人資料。</li>
+    <li><span class="tag ok">收錢</span><b>付款畫面更簡單：</b>冇咗方案選擇。標題下面直接寫「揀付款方式，付 HK$10」，撳一下就跳去付款。</li>
+    <li><span class="tag ok">收錢</span><b>全部 8 個付款方式都有 logo：</b>PayMe、FPS、AlipayHK、WeChat Pay HK、八達通用你俾嘅官方 logo，裁走白邊同調好大細；Apple Pay、Visa、Mastercard 用返之前嘅官方 logo。</li>
+    <li><span class="tag ok">政策</span><b>條款同退款政策：</b>拎走套票同通行證部分，改為「每輯 HK$10，保存時先付款；唔設預付、唔保留餘額」。</li>
+    <li><span class="tag ok">流程</span><b>暫時收埋「活動主辦」入口：</b>主辦方套票要喺資料庫儲存活動同主辦方資料，同你「唔儲存客人資料」嘅方向唔夾。功能保留喺程式入面，你決定要嘅話可以開返。</li>
+    <li><span class="tag ok">後端</span>伺服器價錢表同步改為逐輯 HK$10 同短片 HK$5。伺服器只會保留訂單編號、金額同付款狀態，用嚟確認收款，唔包括任何客人個人資料。</li>
+  </ul>
+
+  <h3 class="need">需要你提供</h3>
+  <ul>
+    <li><span class="tag wait">換相</span>正式網站嘅示範圖要換成你有權使用嘅真人相。</li>
+    <li><span class="tag wait">決定</span>貼紙：完全唔要，定放喺付款之後？</li>
+    <li><span class="tag wait">上線</span>GitHub repo 同網址；付款平台報價；公司資料。</li>
+  </ul>
+</section>
+
+<section class="day" id="d-2026-12-07c">
+  <h2>12 月 7 日（第三輪）· 文字貼紙預設、付款 logo、一撳即付</h2>
+  <div class="when">2026-12-07</div>
+
+  <h3>今日做咗</h3>
+  <ul>
+    <li><span class="tag ok">流程</span><b>文字全部預設：</b>拎走相底文字、字體同日期設定。每款相框用自己預設嘅英文標題同字體，日期照印。</li>
+    <li><span class="tag ok">流程</span><b>拎走貼紙：</b>付款前唔再有貼紙。功能保留咗喺程式入面，你決定放喺付款之後嘅話，我可以好快開返。</li>
+    <li><span class="tag ok">收錢</span><b>付款方式加 logo：</b>Apple Pay、Visa、Mastercard 用咗 Wikimedia Commons 上面嘅官方 logo。PayMe、AlipayHK、WeChat Pay、FPS、八達通暫時用品牌顏色嘅文字代替：Commons 冇齊呢幾個 logo，PayMe 嘅檔案下載時一直被限流。文字顏色調過，全部通過對比檢查。</li>
+    <li><span class="tag ok">收錢</span><b>一撳即付：</b>拎走「付款」掣。揀好方案之後，撳邊個付款方式就即刻跳去嗰間嘅付款頁，例如撳 PayMe 就去 PayMe，掣上面會顯示轉圈。加購動態相條都一樣。測試模式之下會模擬付款成功。</li>
+    <li><span class="tag ok">檢查</span>所有流程、無障礙檢查、冇網絡時嘅付款訊息都重新測試過，冇錯誤。</li>
+  </ul>
+
+  <h3 class="need">需要你提供</h3>
+  <ul>
+    <li><span class="tag wait">logo</span>正式上線前，最好用支付平台俾商戶嘅官方 logo 檔案。PayMe、AlipayHK、WeChat Pay、FPS、八達通都有商戶品牌指引，申請商戶帳戶時會收到。收到之後俾我，我會替換。</li>
+    <li><span class="tag wait">換相</span>正式網站嘅示範圖要換成你有權使用嘅真人相。</li>
+    <li><span class="tag wait">決定</span>貼紙：完全唔要，定放喺付款之後？主辦方套票保留／收埋／刪除？動態相條 HK$5 OK 嗎？</li>
+    <li><span class="tag wait">上線</span>GitHub repo 同網址；付款平台報價；公司資料。</li>
+  </ul>
+</section>
+
+<section class="day" id="d-2026-12-07b">
+  <h2>12 月 7 日（第二輪）· 新流程：揀相框 → 揀版面 → 影相</h2>
+  <div class="when">2026-12-07</div>
+
+  <h3>今日做咗</h3>
+  <ul>
+    <li><span class="tag ok">流程</span><b>分開兩步：</b>先揀相框，再去新嘅「揀版面」一頁。版面預覽會用你啱啱揀嘅相框，然後先去影相。頂部步驟改為 01 揀相框 → 02 揀版面 → 03 影相 → 04 保存。</li>
+    <li><span class="tag ok">流程</span><b>拎走「格仔形狀」：</b>人生四格固定用正方格。</li>
+    <li><span class="tag ok">流程</span><b>濾鏡搬到付款之後：</b>揀相框頁唔再有黑白／彩色掣同濾鏡。付款後，相條下面會出現「調整色調」，有 11 款調好嘅預設（包括魚眼），亦可以調強度、菲林顆粒同暗角，之後先儲存。開始新一輯時會自動用返原色。</li>
+    <li><span class="tag ok">測試頁</span><b>跳過影相：</b>揀完版面撳「用呢個版面」，就會直接用你張相填滿每一格同沖印，唔使經過鏡頭。門口嘅 Quick start 都一樣直接沖印。</li>
+    <li><span class="tag ok">檢查</span>全部流程同無障礙檢查（包括新嘅揀版面頁）都通過，冇錯誤。</li>
+  </ul>
+
+  <h3 class="need">提醒你之後要處理</h3>
+  <ul>
+    <li><span class="tag wait">換相</span>正式網站嘅濾鏡預設同門口示範圖仍然係卡通公仔，要換成你有權使用嘅真人相。</li>
+    <li><span class="tag wait">相框</span>你講過會有調好嘅 template：俾我參數之後，我會直接加入「調整色調」嘅預設。</li>
+    <li><span class="tag wait">決定</span>主辦方套票保留／收埋／刪除；動態相條 HK$5 OK 嗎？</li>
+    <li><span class="tag wait">上線</span>GitHub repo 同網址；付款平台報價；公司資料。</li>
+  </ul>
+</section>
+
+<section class="day" id="d-2026-12-07a">
+  <h2>12 月 7 日 · 按你要求嘅改動</h2>
+  <div class="when">2026-12-07</div>
+
+  <h3>今日做咗</h3>
+  <ul>
+    <li><span class="tag ok">設計</span><b>減少「AI 感」：</b>拎走介面上嘅 emoji（⚡ ✨ 🎞 ✓ ↺），同埋淺灰色補充句子（例如「opens the camera right away」、「撳貼紙可以揀」、「撳一格去揀」）。付款畫面嘅剔號改咗做手繪方格。貼紙同相框圖案入面嘅 emoji 屬於內容，保留。</li>
+    <li><span class="tag ok">設計</span><b>頁底連結：</b>縮細字、拎走分隔點，放喺頁面最底，上面有一條細線分隔，唔再咁搶眼。</li>
+    <li><span class="tag ok">濾鏡</span><b>新增「魚眼 Fisheye」：</b>中間放大、四邊彎曲，加圓形黑邊同少少暗角，參考你俾嘅相。</li>
+    <li><span class="tag ok">流程</span><b>暫時唔俾用家調濾鏡參數：</b>拎走強度、菲林顆粒、暗角三個設定，全部用固定預設值，令付款前嘅步驟更少。</li>
+    <li><span class="tag ok">修正</span><b>水印字重疊：</b>改英文之後，水印字太密，重疊到讀成「PROMENTUM」。而家按文字實際闊度排位，清楚咗。</li>
+    <li><span class="tag ok">測試</span><b>新增測試頁：</b>用你俾嘅相代替鏡頭，可以試晒成個流程：入場、揀相框、影相、沖印、付款、儲存。
+      <ul>
+        <li>撳「Turn on camera」會見到你張相當鏡頭畫面。</li>
+        <li>撳紅掣會倒數，每張相會用唔同角度裁切，扮成影咗幾張唔同嘅相。</li>
+        <li>付款係模擬，唔會收錢。</li>
+      </ul></li>
+  </ul>
+
+  <h3 class="need">提醒你之後要處理</h3>
+  <ul>
+    <li><span class="tag wait">換相</span><b>濾鏡同門口示範圖：</b>而家正式網站仍然用卡通公仔做示範，要換成真人示範相，客人先睇得出效果。請準備你有權使用嘅相，例如自己影或者有授權嘅相。測試頁用嘅相只係俾你自己試，正式網站唔好用來源不明嘅相。</li>
+    <li><span class="tag wait">功能</span><b>付款後調濾鏡：</b>你提過想俾客人付款後自己調參數再導出，記低咗，你決定做嗰陣話我知。</li>
+    <li><span class="tag wait">決定</span>主辦方套票保留／收埋／刪除；動態相條 HK$5 OK 嗎？</li>
+    <li><span class="tag wait">上線</span>GitHub repo 同網址；付款平台報價；公司資料；相框同濾鏡參數。</li>
+  </ul>
+</section>
+
+<section class="day" id="d-2026-12-06">
+  <h2>Day 7 · 查訂單、付款失敗處理、加到主畫面</h2>
+  <div class="when">2026-12-06</div>
+
+  <h3>今日做咗</h3>
+  <ul>
+    <li><span class="tag ok">客服</span><b>「查訂單」（頁底 Find my order）：</b>用家可以輸入訂單編號，或者直接撳呢部機嘅訂單，就會見到訂單狀態（已付款／等待付款／已退款）、內容、金額同日期。
+      <ul>
+        <li>「我的相條」掣：可以再下載相條。</li>
+        <li>「複製退款申請」掣：會複製一段寫好訂單編號、金額同日期嘅退款申請，用家貼入電郵就得。用家自己搞得掂，可以減少客服來回問嘢。</li>
+      </ul></li>
+    <li><span class="tag ok">收錢</span><b>付款失敗嘅處理（正式收款時生效）：</b>冇網絡、付款頁太耐未開（15 秒）、伺服器出錯，都會清楚講「冇扣到錢，請再試」，唔會淨係出一句「失敗」。我模擬咗冇網絡嘅情況，測試過訊息正確。</li>
+    <li><span class="tag ok">收錢</span><b>付款確認未完成：</b>以前只會彈一句提示就消失，而家會留低一個黃色提示框寫住訂單編號，有「再查一次」掣，用家唔會以為俾咗錢但冇反應。</li>
+    <li><span class="tag ok">無障礙</span><b>彈出視窗嘅鍵盤操作：</b>打開時自動跳到視窗入面，按 Tab 唔會走出視窗，閂咗之後自動返回原來嘅掣。我測試過，axe 檢查仍然全部通過。</li>
+    <li><span class="tag ok">上線</span><b>加到主畫面：</b>公開網站版本加入咗 app 圖示同網站設定（manifest）。用家喺手機揀「加到主畫面」，就會有一個 Momentum Booth 圖示，打開時好似 app 咁全螢幕。</li>
+    <li><span class="tag ok">後端</span><b>查訂單程式：</b>而家接受所有訂單類型（相條、主辦方請客、動態相條、主辦方套票），以前只認相條訂單。</li>
+  </ul>
+
+  <h3 class="need">需要你提供（未有就做唔到）</h3>
+  <ul>
+    <li><span class="tag wait">決定</span>主辦方套票：保留、收埋入口，定刪除？</li>
+    <li><span class="tag wait">決定</span>動態相條 HK$5、通行證免費：OK 嗎？</li>
+    <li><span class="tag wait">上線</span>GitHub repo 同網址。網站、伺服器程式、分享預覽圖、app 圖示全部準備好。</li>
+    <li><span class="tag wait">收錢</span>付款平台正式報價，特別係每單固定收費。</li>
+    <li><span class="tag wait">政策</span>公司名稱、商業登記號碼、客服電郵、IG 帳號。「複製退款申請」要用到客服電郵。</li>
+    <li><span class="tag wait">相框</span>template 同濾鏡參數（你話稍後俾）。</li>
+  </ul>
+
+  <h3>下次會做</h3>
+  <ul>
+    <li><b>手機真機兼容性檢查：</b>用 iPhone 同 Android 嘅瀏覽器模擬，檢查影相、儲存、分享、短片。</li>
+    <li><b>相框揀選頁再簡化：</b>熱門相框排前，加「New」同「Popular」標記，揀得快啲。</li>
+    <li><b>付款畫面文案測試準備：</b>準備兩組標題同按鈕文字，正式上線後可以比較邊組更多人付款。</li>
+  </ul>
+</section>
+
+<section class="day" id="d-2026-12-05">
+  <h2>Day 6 · 速度、無障礙、政策更新</h2>
+  <div class="when">2026-12-05（12 月 4 日嗰次自動執行延遲咗送到，冇做到，今日一次過補返）</div>
+
+  <h3>今日做咗</h3>
+  <ul>
+    <li><span class="tag ok">速度</span><b>第一次打開快咗約 30%：</b>以前一打開網頁就畫晒 27 個相框預覽、版面、形狀同濾鏡，而家等用家入到揀相框嗰頁先畫。喺模擬手機 CPU 速度下，網頁可以開始用嘅時間由約 0.86 秒減到約 0.6 秒（重複量咗三次）。另外拎走咗一個冇再用嘅字體。</li>
+    <li><span class="tag ok">無障礙</span><b>用 axe 無障礙檢查工具逐頁檢查，而家全部通過：</b>
+      <ul>
+        <li>門口、揀相框、影相、相條完成、付款畫面，五頁都冇問題。</li>
+        <li>修正：加入頁面主要內容標記同主標題；九個彈出視窗全部有名稱，讀屏軟件會讀出係邊個視窗；提示訊息會自動讀出。</li>
+        <li>文字貼紙掣嘅顏色調深咗少少（例如粉紅、紅、藍），白字更易睇，亦達到對比標準。相條上印出嚟嘅貼紙顏色都一齊調咗。</li>
+      </ul></li>
+    <li><span class="tag ok">政策</span><b>條款同退款政策加入動態相條：</b>寫明短片每條 HK$5，24 小時通行證有效期內免費；買咗但部機做唔到短片，可以全數退款。中英文都已更新。</li>
+    <li><span class="tag ok">網站</span><b>「我的相條」加入動態相條短片：</b>買過嘅短片會同相條一齊保存，撳「🎞 Live」就可以再下載。</li>
+    <li><span class="tag ok">上線</span>公開網站版本已用最新相機頁重新產生。</li>
+  </ul>
+
+  <h3 class="need">需要你提供（未有就做唔到）</h3>
+  <ul>
+    <li><span class="tag wait">決定</span>主辦方套票：保留、收埋入口，定刪除？</li>
+    <li><span class="tag wait">決定</span>動態相條 HK$5、通行證免費：OK 嗎？政策已按呢個寫，你想改我再改。</li>
+    <li><span class="tag wait">上線</span>GitHub repo 同網址。公開網站同伺服器程式已經準備好。</li>
+    <li><span class="tag wait">收錢</span>付款平台正式報價，特別係每單固定收費。</li>
+    <li><span class="tag wait">政策</span>公司名稱、商業登記號碼、客服電郵、IG 帳號。</li>
+    <li><span class="tag wait">相框</span>template 同濾鏡參數（你話稍後俾）。</li>
+  </ul>
+
+  <h3>下次會做</h3>
+  <ul>
+    <li><b>彈出視窗嘅鍵盤操作：</b>打開時自動跳到視窗入面，閂咗之後返回原來嘅掣。</li>
+    <li><b>網站離線都打開到：</b>加入一個簡單嘅網站清單（manifest），手機可以「加到主畫面」好似 app 咁開。</li>
+    <li><b>訂單查詢頁：</b>用訂單編號查返訂單狀態，減少客服查詢。</li>
+    <li><b>付款失敗嘅處理：</b>例如網絡中斷、付款逾時，畫面點樣引導用家再試。</li>
+  </ul>
+</section>
+
+<section class="day" id="d-2026-12-03">
+  <h2>Day 5 · 動態相條加購、上線準備</h2>
+  <div class="when">2026-12-03</div>
+
+  <h3>今日做咗</h3>
+  <ul>
+    <li><span class="tag ok">收錢</span><b>加購「動態相條」短片 HK$5：</b>付款後感謝卡多咗一個「🎞 Live strip video · +HK$5」掣。短片長 6 秒，相片逐張彈出，最後成條相條輕輕放大，尺寸啱 IG 限時動態同 Reels。
+      <ul>
+        <li>有 24 小時通行證嘅用家免費。</li>
+        <li>手機會直接叫出分享選單。</li>
+        <li>喺 Chrome 測試，短片係 MP4，大約 360KB。</li>
+        <li>用家部機唔支援做短片嘅話，會提示改用最新版 Chrome 或 Safari。</li>
+      </ul></li>
+    <li><span class="tag ok">修正</span><b>伺服器確認訂單：</b>我加短片收費時發現，舊寫法會將任何冇通行證嘅已付款訂單當成一個相條額度，即係買短片會多送一輯。今日已改好，加購短片只會解鎖短片。</li>
+    <li><span class="tag ok">上線</span><b>分享連結預覽圖：</b>做咗一張 1200×630 預覽圖，貼 Momentum Booth 連結去 WhatsApp、IG、Facebook 時會顯示：左邊係招牌同「Snap a 4-cut strip right in your browser」，右邊三條示範相條。</li>
+    <li><span class="tag ok">上線</span><b>建立公開網站版本嘅程式：</b>行一次 <code>node scripts/build.mjs</code>，就會將相機頁包裝成完整網站首頁 <code>public/index.html</code>，加入網站標題、描述、分享預覽同網站小圖示，可以直接放上 Vercel。已測試，打開正常。</li>
+    <li><span class="tag ok">收錢</span><b>價錢測試開關（預設關閉）：</b>將來想試 HK$10 定 HK$12 邊個收入高，開一個開關就會隨機分兩組，並分開統計付款數字。你未同意之前唔會開。</li>
+  </ul>
+
+  <h3 class="need">需要你提供（未有就做唔到）</h3>
+  <ul>
+    <li><span class="tag wait">決定</span>主辦方套票：保留、收埋入口，定刪除？今日都冇郁佢。</li>
+    <li><span class="tag wait">決定</span>動態相條 HK$5 同「通行證免費」呢個安排 OK 嗎？</li>
+    <li><span class="tag wait">上線</span>GitHub repo 同網址。公開網站已經可以出，就差呢一步。</li>
+    <li><span class="tag wait">收錢</span>付款平台正式報價（KPay 等），特別係每單固定收費。</li>
+    <li><span class="tag wait">政策</span>公司名稱、商業登記號碼、客服電郵、IG 帳號。條款亦要加入動態相條，你確認價錢後我會加。</li>
+    <li><span class="tag wait">相框</span>template 同濾鏡參數（你話稍後俾）。</li>
+  </ul>
+
+  <h3>下次會做</h3>
+  <ul>
+    <li><b>條款同退款政策加入動態相條：</b>例如短片做唔到可以全數退款。</li>
+    <li><b>速度：</b>第一次打開更快，相框預覽圖延遲先畫，網站字體瘦身。</li>
+    <li><b>無障礙：</b>鍵盤操作、讀屏軟件、色彩對比檢查。</li>
+    <li><b>「我的相條」加入短片：</b>買過嘅動態相條都可以再下載。</li>
+  </ul>
+</section>
+
+<section class="day" id="d-2026-12-02">
+  <h2>Day 4 · 付款後回頭客、影相畫面</h2>
+  <div class="when">2026-12-02</div>
+
+  <h3>今日做咗</h3>
+  <ul>
+    <li><span class="tag ok">收錢</span><b>付款畫面預設揀 3 輯套票（HK$25）：</b>昨日查到收款平台可能每單收 HK$1 固定費。照呢個算，HK$10 一單手續費約佔 12%，HK$25 一單只佔約 6%，所以預設揀套票。用家仍然可以一撳轉返 1 輯 HK$10。</li>
+    <li><span class="tag ok">網站</span><b>付款後感謝卡：</b>顯示「保存咗！✓」，加兩個掣：
+      <ul>
+        <li>「再影一輯」：會顯示剩餘額度，例如「尚餘 2 個額度」或者「通行證尚餘 23 小時」，撳一下就保留相框，直接開始新一輯。</li>
+        <li>「傳畀朋友」：手機會叫出分享選單，唔支援嘅話就複製連結。</li>
+      </ul>
+      Kiosk 模式唔會顯示呢張卡，等下一位用家唔會用到上一位嘅額度。</li>
+    <li><span class="tag ok">網站</span><b>影相畫面更清楚：</b>鏡頭右上角有小圓點顯示影到第幾張；倒數時顯示「get ready…」，影嗰刻顯示「smile!」；倒數數字會跟手機大細調整。我用模擬鏡頭測試過，正常。</li>
+    <li><span class="tag ok">網站</span><b>手機橫放：</b>鏡頭擺左邊，紅色影相掣同設定擺右邊，唔使碌落去先撳到。</li>
+    <li><span class="tag ok">網站</span>開始追蹤「再影一輯」同「傳畀朋友」嘅使用次數，喺 <code>#stats</code> 睇得到。</li>
+  </ul>
+
+  <h3>關於主辦方套票</h3>
+  <div class="why">
+    <p>你問過呢個功能係咪新嘅：係我 Day 3 自己加嘅。你仲未決定保留、收埋定刪除，所以今日冇再加任何主辦方功能，亦未郁佢。你決定咗話我知就得。</p>
+  </div>
+
+  <h3 class="need">需要你提供（未有就做唔到）</h3>
+  <ul>
+    <li><span class="tag wait">決定</span>主辦方套票：保留、收埋入口，定刪除？</li>
+    <li><span class="tag wait">上線</span>GitHub repo 同網址。Repo 係永久保存嘅；而家只係因為未有 repo，程式先暫時擺喺會被回收嘅雲端工作環境。</li>
+    <li><span class="tag wait">收錢</span>向 KPay 同另外一兩間平台攞正式報價，最重要問清楚有冇每單固定收費同 FPS 嘅收費。</li>
+    <li><span class="tag wait">政策</span>公司名稱、商業登記號碼、客服電郵、IG 帳號。</li>
+    <li><span class="tag wait">相框</span>template 同濾鏡參數（你話稍後俾）。</li>
+  </ul>
+
+  <h3>下次會做</h3>
+  <ul>
+    <li><b>加購「動態相條」：</b>4 張相輪流播放嘅短片（MP4/WebM），HK$5，啱放 IG 限時動態。</li>
+    <li><b>價錢測試準備：</b>方便日後比較 HK$10 同 HK$12 單價、或者唔同套票組合，邊個收入較高。</li>
+    <li><b>網站首頁同分享預覽：</b>上線用嘅標題、描述，同埋貼連結去 WhatsApp／IG 時顯示嘅預覽圖。</li>
+    <li><b>無障礙同速度：</b>減少第一次載入時間，檢查鍵盤操作同讀屏軟件。</li>
+  </ul>
+</section>
+
+<section class="day" id="d-2026-12-01">
+  <h2>Day 3 · 主辦方自助購買、現場 Kiosk、流失數據</h2>
+  <div class="when">2026-12-01</div>
+
+  <h3>今日做咗</h3>
+  <ul>
+    <li><span class="tag ok">修正</span><b>沖印動畫失效：</b>Day 1 加 24 小時通行證檢查時寫錯咗位置，結果相紙「印出嚟」嘅動畫一直冇播。今日已修正並測試過，動畫正常。</li>
+    <li><span class="tag ok">網站</span><b>主辦方自助購買：</b>頁底「For hosts」入面，主辦方填活動名稱，揀 30／50／100 輯同付款方式，就即刻收到活動代碼。代碼會自動加入海報，亦有「複製參加者連結」掣，可以睇到仲剩幾多輯。建議價：30 輯 HK$240、50 輯 HK$380（最受歡迎）、100 輯 HK$700，即每輯 HK$7–8，比散買平。</li>
+    <li><span class="tag ok">網站</span><b>相條用晒嘅處理：</b>主辦方買嘅相條用晒之後，參加者會見到「免費相條已經用晒，你仍然可以 HK$10 起保存」，唔會卡住，可以照樣付錢保存。</li>
+    <li><span class="tag ok">網站</span><b>Kiosk 模式（網址加 <code>#kiosk</code>）：</b>適合 iPad 或者手提電腦擺喺活動現場。
+      <ul>
+        <li>掣同字都大啲。</li>
+        <li>門口輪播示範相條。</li>
+        <li>有「下一位 ↺」掣。</li>
+        <li>冇人用 90 秒會自動返門口；付咗款嘅就 45 秒。</li>
+        <li>為咗保障私隱，唔會保留任何人嘅相，亦唔會喺門口顯示上一位嘅相條。</li>
+      </ul></li>
+    <li><span class="tag ok">網站</span><b>每一步流失數據（網址加 <code>#stats</code>）：</b>記錄到訪、入去影相、即刻影、第一張相、沖印、打開付款、付款、主辦方請客、未付款離開，每日人數同保存率。而家只計呢部機嘅數字，啱 kiosk 用；正式網站會傳去伺服器，所有人嘅數字一齊計。</li>
+    <li><span class="tag ok">網站</span><b>鏡頭被拒嘅引導：</b>如果用家拒絕咗鏡頭權限，會教佢去瀏覽器設定開返，並顯示「再試一次」掣，同時提示可以改用手機相機或者相簿。</li>
+    <li><span class="tag ok">後端</span><b>新增兩個伺服器程式：</b><code>api/host-checkout.js</code> 處理主辦方購買，收到錢先建立活動代碼，有效 30 日；<code>api/track.js</code> 處理匿名流失統計，只有你有密碼睇得到。全部通過語法檢查。</li>
+  </ul>
+
+  <h3>點解咁做</h3>
+  <div class="why">
+    <p><b>主辦方一次過買 50 輯就係 HK$380 一單，</b>比逐個參加者收 HK$10 快得多。主辦方請客嘅第一輯影完，好多人會想再影，第二輯就照正常收費。</p>
+    <p><b>有數據先知道邊度要改。</b>例如好多人沖印咗但冇打開付款畫面，就係付款掣唔夠突出；打開咗但冇付款，就係價錢或者付款方式有問題。</p>
+  </div>
+
+  <h3 class="need">需要你提供（未有就做唔到）</h3>
+  <ul>
+    <li><span class="tag wait">上線</span>GitHub repo 同網址。今日檢查過，伺服器程式仲喺度，但呢個工作環境閒置一段時間就會被清走。</li>
+    <li><span class="tag wait">收錢</span>收款商戶帳戶同支付平台。</li>
+    <li><span class="tag wait">價錢</span>確認主辦方套票價錢（HK$240／380／700），同埋散買價錢（HK$10／25／38）。</li>
+    <li><span class="tag wait">政策</span>公司名稱、商業登記號碼、客服電郵、IG 帳號。另外，條款入面要加一段主辦方套票嘅條款，例如有效期同未用完可唔可以退款，你想點定？</li>
+    <li><span class="tag wait">相框</span>template 同濾鏡參數。</li>
+  </ul>
+
+  <h3>下次會做</h3>
+  <ul>
+    <li><b>條款加入主辦方套票部分：</b>先用建議寫法，例如有效期 30 日、未開始使用可以全數退款，等你確認。</li>
+    <li><b>付款完成畫面：</b>加入「分享畀朋友」同「再影一輯（用剩餘額度）」，提高回頭同口碑。</li>
+    <li><b>手機細節：</b>影相頁連拍時，格仔縮圖同倒數更清楚；橫屏時嘅排位。</li>
+    <li><b>加購：</b>GIF 動圖版 HK$5。</li>
+    <li><b>主辦方相簿：</b>活動完之後，主辦方可以收到所有參加者願意分享嘅相條，需要參加者同意先可以做。</li>
+  </ul>
+</section>
+
+<section class="day" id="d-2026-11-30">
+  <h2>Day 2 · 活動現場：快速開始、主辦方請客、QR 海報</h2>
+  <div class="when">2026-11-30</div>
+
+  <h3>今日做咗</h3>
+  <ul>
+    <li><span class="tag ok">網站</span><b>⚡ Quick start（即刻影）：</b>門口加咗一個大黃掣，撳一下就用而家嘅相框直接開鏡頭，唔使先揀相框。活動現場排隊時，可以快啲影到第一張相。</li>
+    <li><span class="tag ok">網站</span><b>付款畫面前後對比：</b>左邊係有水印嘅預覽，右邊係保存之後無水印嘅樣，令用家清楚見到付錢換到乜嘢。</li>
+    <li><span class="tag ok">網站</span><b>活動模式（主辦方請客）：</b>主辦方可以買定一批相條，參加者用活動代碼免費解鎖第一輯。用代碼時只會見到「免費解鎖 · 由主辦方請客」，唔會見到其他收費方案。同一部機只可以免費用一次，第二輯就照正常收費。示範代碼係 <code>DEMOPARTY</code>。</li>
+    <li><span class="tag ok">網站</span><b>活動連結：</b>連結結尾加 <code>#event-代碼</code>，門口會顯示「歡迎嚟到 ○○ ✨ 第一輯由主辦方請客」，付款畫面亦會自動填好代碼。</li>
+    <li><span class="tag ok">網站</span><b>活動海報產生器：</b>頁底新增「活動主辦（For hosts）」。輸入活動名稱、代碼同網址，就會產生一張 A4 手繪風海報，有 QR code 同「Scan · pose · print」，可以直接下載去印。冇代碼嘅話，海報會寫「Free to try · HK$10 to keep」。</li>
+    <li><span class="tag ok">網站</span><b>正式付款時保住相條：</b>轉去付款頁之前，會先將相條（相片、相框、貼紙、文字）暫存喺用家部機。付完款返嚟會自動還原，向伺服器確認已收款先解鎖；取消付款都會還原相條。我測試過暫存同還原，相片、相框、貼紙同文字都完整還原到。</li>
+    <li><span class="tag ok">後端</span><b>新增 <code>api/redeem.js</code>：</b>由伺服器扣減主辦方買定嘅相條數量，用原子計數，避免兩個人同時搶到最後一輯。README 亦更新咗。</li>
+  </ul>
+
+  <h3>點解咁做</h3>
+  <div class="why">
+    <p><b>活動現場最大嘅流失係「等」同「唔知點用」。</b>QR 海報同即刻影，令參加者由掃碼到影第一張相只需要幾秒。</p>
+    <p><b>主辦方請客係另一條收入來源。</b>生日會、婚禮、公司活動嘅主辦方一次過買一批相條，參加者影完第一輯通常會想再影，第二輯就照正常付費。</p>
+  </div>
+
+  <h3 class="need">需要你提供（未有就做唔到）</h3>
+  <ul>
+    <li><span class="tag wait">上線</span>GitHub repo（加入呢個 session）同網址。今日檢查過，後端程式仲喺度，但呢個工作環境閒置一段時間就會被清走，所以越快放入 repo 越好。</li>
+    <li><span class="tag wait">收錢</span>收款商戶帳戶同支付平台（FPS、PayMe、八達通要平台支援先做到）。</li>
+    <li><span class="tag wait">政策</span>公司名稱、商業登記號碼、客服電郵、IG 帳號，用嚟填政策入面嘅 [ ] 位置。</li>
+    <li><span class="tag wait">價錢</span>確認 HK$10／HK$25／HK$38 三個方案，同埋主辦方批量買相條嘅價錢，例如 100 輯幾錢。</li>
+    <li><span class="tag wait">相框</span>你之後會上載嘅 template，同埋濾鏡參數。</li>
+  </ul>
+
+  <h3>下次會做</h3>
+  <ul>
+    <li><b>主辦方購買頁：</b>主辦方自己揀數量（例如 30／50／100 輯）、付款，就即刻收到活動代碼同海報。</li>
+    <li><b>現場大螢幕模式：</b>適合 iPad 或者手提電腦擺喺現場，大掣、自動返門口、閒置時輪播示範相條。</li>
+    <li><b>追蹤每一步有幾多人走咗：</b>入場、影相、沖印、打開付款畫面、付款，每一步嘅人數，等我哋知道邊度要改。</li>
+    <li><b>加購：</b>GIF 動圖版 HK$5、2×6 吋可沖印檔。</li>
+    <li><b>手機細節：</b>影相頁格仔排位、鏡頭權限被拒時嘅引導。</li>
+  </ul>
+</section>
+
+<section class="day" id="d-2026-11-29">
+  <h2>Day 1 · 收錢流程、退款、政策</h2>
+  <div class="when">2026-11-29</div>
+
+  <h3>今日做咗</h3>
+  <ul>
+    <li><span class="tag ok">網站</span><b>三種收費方案：</b>1 輯 HK$10、3 輯套票 HK$25（標示「最受歡迎」，每輯平均 HK$8.3）、24 小時任影 HK$38。用家買咗套票之後，下一輯撳一下就用額度解鎖，唔使再付款。</li>
+    <li><span class="tag ok">網站</span><b>付款畫面重新設計：</b>頂部先列出三個好處（高清無水印、送 IG 限時動態版、隨時再下載），再揀方案，再揀付款方式。上次用過嘅付款方式會排第一，方便一撳就付。</li>
+    <li><span class="tag ok">網站</span><b>優惠碼：</b><code>MOMENTUM20</code> 減 20%，<code>LAUNCH50</code> 首次購買減 50%，畀你同 KOL 合作或者開幕推廣用。正式上線之後由伺服器驗證，前端改唔到價。</li>
+    <li><span class="tag ok">網站</span><b>沖印完提示付款：</b>相條印好嗰一刻，付款掣會輕輕彈幾下，文案改做「你嘅相條沖好喇 ✨／保存佢 · HK$10 起」。</li>
+    <li><span class="tag ok">網站</span><b>離開前提醒一次：</b>未付款就撳「再影一輯」或者返回，會問一次「唔保存就走？」，可以直接解鎖或者照樣離開。只提醒一次，唔會阻住用家走。</li>
+    <li><span class="tag ok">網站</span><b>收據同「我的相條」：</b>付款後顯示訂單編號，相條會存喺用家部機。頁底「我的相條」可以隨時免費再下載，減少「唔見咗相要退款」嘅個案。</li>
+    <li><span class="tag ok">網站</span><b>政策頁：</b>頁底加咗使用條款、私隱政策、退款政策、聯絡我們，中英對照。付款掣下面亦有「付款即表示同意條款同退款政策」。</li>
+    <li><span class="tag ok">網站</span><b>門口一句賣點：</b>「Try every frame free · pay only for the strip you keep」，講清楚影相免費、保存先收錢，減低入場門檻。</li>
+    <li><span class="tag ok">後端</span><b>真正收款嘅伺服器程式已經寫好：</b>開單（<code>api/checkout.js</code>）、確認收款（<code>api/webhook.js</code>，有簽名驗證同防重複處理）、查訂單（<code>api/order.js</code>）、價錢表（<code>lib/plans.js</code>，價錢由伺服器決定，前端改唔到），仲有部署步驟（<code>README.md</code>）。全部通過語法檢查，但未連接任何付款平台測試過。</li>
+  </ul>
+
+  <h3>點樣最快令現場嘅人肯付錢</h3>
+  <div class="why">
+    <p><b>1. 先畀佢免費玩到最後一步。</b>影相、揀相框、加貼紙全部免費，等用家見到自己嘅成品先收錢。呢個時候佢最想保存，而且只差一步。</p>
+    <p><b>2. 一個低門檻價錢，加一個更抵嘅選擇。</b>HK$10 好容易決定；旁邊擺一個 HK$25 三輯，好多人會覺得「重影或者朋友都用得」而揀貴啲嗰個。24 小時通行證就啱派對同活動。</p>
+    <p><b>3. 付款要快。</b>Apple Pay、PayMe、FPS 放喺最前，上次用過嘅方式排第一，由撳掣到付完最好唔超過 10 秒。</p>
+    <p><b>4. 唔好嚇走人。</b>離開前只提醒一次；退款政策寫清楚；相條可以再下載。用家放心，先會肯第二次再嚟。</p>
+  </div>
+
+  <h3 class="need">需要你提供（未有就做唔到）</h3>
+  <ul>
+    <li><span class="tag wait">收錢</span>申請收款商戶帳戶，並揀定支付平台。FPS、PayMe、八達通要平台支援先做到。</li>
+    <li><span class="tag wait">上線</span>一個 GitHub repo（加入呢個 session），同埋網址。<b>注意：</b>伺服器程式而家只存喺雲端暫存位置，session 完咗可能會冇咗；有咗 repo 我就即刻放上去保存。</li>
+    <li><span class="tag wait">政策</span>公司名稱、商業登記號碼、客服電郵、IG 帳號。政策入面黃色底嘅 [ ] 位置要填呢啲；上線前最好請律師睇一次。</li>
+    <li><span class="tag wait">價錢</span>確認三個方案同價錢（HK$10／HK$25／HK$38）同兩個優惠碼合唔合心意，唔啱可以直接話我改。</li>
+    <li><span class="tag wait">相框</span>你之後會上載嘅 template，同埋濾鏡參數。</li>
+  </ul>
+
+  <h3>下次會做</h3>
+  <ul>
+    <li><b>「即刻影」快速開始：</b>門口加一個掣，直接用最受歡迎嘅相框入鏡頭，縮短到第一張相嘅時間。</li>
+    <li><b>活動模式：</b>現場 QR code 海報同大字介面，主辦單位可以一次過買定 N 輯畀參加者免費用。</li>
+    <li><b>付款畫面加前後對比：</b>有水印同無水印一齊比較，令用家睇得清楚付錢換到咩。</li>
+    <li><b>正式付款時，付完款返嚟網站：</b>讀取訂單、向伺服器確認已付款，先解鎖相條。</li>
+    <li><b>追蹤每一步有幾多人走咗：</b>入場、影相、沖印、打開付款畫面、付款，每一步嘅人數，等我哋知道邊度要改。</li>
+    <li><b>加購：</b>GIF 動圖版 HK$5、2×6 吋可沖印檔。</li>
+  </ul>
+</section>
+</main>
