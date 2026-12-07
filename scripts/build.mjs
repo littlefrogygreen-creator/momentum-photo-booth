@@ -57,6 +57,7 @@ async function asset(buf, ext) {
   const urls = [];
   for (const b64 of parts) urls.push(await asset(Buffer.from(b64, 'base64'), 'jpg'));
   page = page.replace(m[0], 'const DEMO_JPG=' + JSON.stringify(urls) + ';');
+  globalThis.PRELOAD = urls.map(u => `<link rel="preload" as="image" href="${u}">`).join('\n');
 }
 { // payment logos
   const m = page.match(/const PAY_LOGOS=(\{.*?\});/);
@@ -73,6 +74,18 @@ page = page.replace(/<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.
   `<link rel="preload" as="style" href="${u}"><link rel="stylesheet" href="${u}" media="print" onload="this.media='all'">`);
 page = page.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>',
   '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>');
-const html = head + page + '\n</body>\n</html>\n';
+// Smaller download: minify the inline script and styles (top-level names are kept, so behaviour is unchanged).
+{
+  const { transform } = await import('esbuild');
+  let out = '', last = 0;
+  for (const m of page.matchAll(/<(script|style)>([\s\S]*?)<\/\1>/g)) {
+    const [whole, tag, code] = m;
+    const r = await transform(code, tag === 'style' ? { loader: 'css', minify: true } : { loader: 'js', minify: true, target: 'es2020' });
+    out += page.slice(last, m.index) + `<${tag}>${r.code.trim()}</${tag}>`;
+    last = m.index + whole.length;
+  }
+  page = out + page.slice(last);
+}
+const html = head.replace('</head>', (globalThis.PRELOAD || '') + '\n</head>') + page + '\n</body>\n</html>\n';
 await writeFile(new URL('../public/index.html', import.meta.url), html);
 console.log('public/index.html written', html.length, 'bytes');
