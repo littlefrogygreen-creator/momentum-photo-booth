@@ -1607,7 +1607,7 @@ async function shareStory(){
   if(!S.paid)return openPay();
   const b=$('#storyBtn');b.disabled=true;
   try{
-    await document.fonts.ready;const strip=finalStrip(),seed=(Date.now()%100000)+1;
+    await document.fonts.ready;const strip=finalStrip(),seed=11; /* fixed layout the owner picked */
     const box=$('#spick');box.innerHTML='';
     [['#1D1D1B','storyWhite','light'],['#FFFFFF','storyBlack','dark']].forEach(([ink,key,cls])=>{const cv=storyCanvas(strip,ink,seed);
       const bt=document.createElement('button');bt.type='button';bt.className='spk '+cls;const im=new Image();im.src=cv.toDataURL('image/png');im.alt='';const sp=document.createElement('span');sp.textContent=t(key);bt.append(im,sp);
