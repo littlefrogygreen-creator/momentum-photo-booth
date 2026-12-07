@@ -343,6 +343,10 @@ html[lang="zh-Hant"] .btn,html[lang="zh-Hant"] b,html[lang="zh-Hant"] strong,htm
 .mbar{flex-direction:column;align-items:center;gap:10px}
 .mbar > *{width:min(100%,520px)}
 .mbar .btn{flex:none}
+.mmain{display:flex;gap:10px}
+.mmain .btn{flex:1 1 0;min-width:0}
+/* on the result screen the bar holds Save and IG Story, so the copies inside the page are not repeated */
+body.on-done #paidBar{display:none!important}
 .mopts{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 14px;box-sizing:border-box}
 .mopts .btn{font-size:15px;padding:9px 10px}
 body.on-done .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--paper);border-top:2.5px solid var(--ink);
@@ -654,7 +658,7 @@ body.done-lock #doneStage #stage{max-height:calc(100svh - 330px)}
 <div class="modal" id="docModal" role="dialog" aria-modal="true" hidden><div class="card doc"><div id="docBody"></div><button class="btn" id="docClose" type="button" data-i18n="close">Close</button></div></div>
 <div class="modal" id="mineModal" role="dialog" aria-modal="true" hidden><div class="card"><h3 data-i18n="mine"></h3><div class="mine" id="mineList"></div><button class="btn" id="mineClose" type="button" data-i18n="close">Close</button></div></div>
 <div class="mbar" id="mbar" hidden>
-  <button class="btn bigsave" id="mbarBtn" type="button"></button>
+  <div class="mmain"><button class="btn bigsave" id="mbarBtn" type="button"></button><button class="btn bigsave" id="mStory" type="button" hidden></button></div>
   <div class="mopts" id="mopts" hidden><button class="btn" id="mChange" type="button" data-i18n="changeFrame">Change frame</button><button class="btn" id="mReshoot" type="button" data-i18n="reshoot">Shoot again</button></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -759,7 +763,7 @@ const I18N={
  mine:['My strips','我的相片'],mineLead:['Strips you’ve saved are kept on this device. Tap one to download it again.','你保存咗嘅相片會存喺呢部機，撳一下可以再下載。'],mineEmpty:['Nothing here yet. Strips you save will appear here.','暫時未有。保存咗嘅相片會出現喺呢度。'],liveFree:['Live photo video','Live 動態相片'],
  terms:['Terms','條款'],privacy:['Privacy','私隱'],refund:['Refunds','退款'],contact:['Contact','聯絡我們'],
  lockNote:['The watermark comes off when you keep it, and you also get an Instagram Story version.','保存後會去走水印，仲送埋 IG 限時動態版。'],
- saveHD:['Save HD photo','儲存高清相'],story:['Share to Instagram Story','分享去 IG 限時動態'],
+ saveHD:['Save HD photo','儲存高清相'],story:['Share to Instagram Story','分享去 IG 限時動態'],storyShort:['IG Story','IG 限時動態'],saveShort:['Save photo','儲存相片'],
  changeFrame:['Change frame','換相框'],reshoot:['Shoot again','再影一輯'],clearSt:['Clear stickers','清走貼紙'],
  saveTitle:['Press and hold, or right-click, to save the image','長按或者右鍵另存圖片'],close:['Close','關閉'],howTitle:['How it works','點樣用'],
  q1:['Are my photos uploaded?','我啲相會唔會上載？'],a1:['No. Shooting, filters and layout all happen on your device.','唔會。影相、加濾鏡同砌相全部喺你部機入面做。'],
@@ -1251,9 +1255,11 @@ function updateMbar(){
   else if(S.scr==='layout'){b.textContent=t('mLayout');b.disabled=false}
   else if(S.scr==='cam'){b.textContent=t('toPrint');b.disabled=shooting||realCount()===0}
   else if(S.scr==='done'){b.textContent=S.paid?t('saveHD'):payLabel();b.disabled=false}
-  const done=S.scr==='done';$('#mopts').hidden=!done;document.body.classList.toggle('on-done',done);
+  const done=S.scr==='done',ms=$('#mStory');ms.hidden=!(done&&S.paid);if(!ms.hidden){ms.textContent=t('storyShort');b.textContent=t('saveShort')}
+  $('#mopts').hidden=!done;document.body.classList.toggle('on-done',done);
   document.body.classList.toggle('done-lock',done&&!S.paid);
 }
+$('#mStory').onclick=()=>$('#storyBtn').click();
 $('#mChange').onclick=()=>$('#changeFrame').click();
 $('#mReshoot').onclick=()=>$('#reshoot').click();
 $('#mbarBtn').onclick=()=>{if(S.scr==='frame')show('layout');else if(S.scr==='layout')afterLayout();else if(S.scr==='cam')show('done',{print:true});else if(S.scr==='done')(S.paid?save():payAction())};
