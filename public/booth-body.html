@@ -1552,11 +1552,11 @@ $('#docClose').onclick=()=>$('#docModal').hidden=true;
 function finalStrip(){const sc=2,c=renderBase(sc),x=c.getContext('2d');x.scale(sc,sc);S.stickers.forEach(s=>drawSticker(x,s));return c}
 function storyCanvas(strip){
   const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  x.fillStyle='#F6F6F2';x.fillRect(0,0,W,H);
-  doodles(x,{W,H,slots:[{x:W*.1,y:H*.07,w:W*.8,h:H*.83}],footer:{x:0,y:H,w:0,h:0}},12,'#1D1D1B',['heart','star','spark','swirl','dot','flower'],34,3);
+  /* transparent background: only the strip, the hand-drawn doodles and the brand line; doodles keep clear of the brand line */
+  doodles(x,{W,H,slots:[{x:W*.1,y:H*.07,w:W*.8,h:H*.83},{x:W*.12,y:H-175,w:W*.76,h:130}],footer:{x:0,y:H,w:0,h:0}},12,'#1D1D1B',['heart','star','spark','swirl','dot','flower'],34,3);
   const k=Math.min(W*.78/strip.width,H*.78/strip.height),w=strip.width*k,h=strip.height*k;
   x.save();x.translate(W/2,H*.47);x.rotate(-.02);x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=40;x.shadowOffsetY=12;x.drawImage(strip,-w/2,-h/2,w,h);x.restore();
-  x.fillStyle='#1D1D1B';x.font='400 44px "Jost","Work Sans",sans-serif';x.textAlign='center';if('letterSpacing' in x)x.letterSpacing='10px';x.fillText('MOMENTUM BOOTH',W/2,H-100);
+  x.fillStyle='#1D1D1B';x.font='400 44px "Jost","Work Sans",sans-serif';x.textAlign='center';if('letterSpacing' in x)x.letterSpacing='10px';x.fillText('MOMENTUM BOOTH',W/2+5,H-100);
   return c;
 }
 async function shareStory(){
