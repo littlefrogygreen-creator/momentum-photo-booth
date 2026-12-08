@@ -293,6 +293,9 @@ body.kiosk #langBtn{font-size:16px;padding:6px 14px}
 .shotno:empty{display:none}
 .thanks{display:flex;flex-direction:column;gap:8px;border:2px dashed var(--ink);border-radius:12px;padding:12px;background:#EAF7EF}
 .thanks .row .btn{flex:1}
+body.free .thanks{border:0;background:none;padding:0}
+body.free .thanks .lock-h,body.free #againBtn{display:none}
+body.free .foot [data-doc="refund"],body.free #orderBtn{display:none} /* nothing is sold to guests, so no refunds or order lookup */
 .modal video{max-height:60vh;max-width:100%;align-self:center}
 .dots{position:absolute;right:10px;top:10px;display:flex;gap:6px}
 .dots i{width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:transparent}
@@ -2037,6 +2040,8 @@ if(PAYMENT.mode==='live')fetch('/api/config').then(r=>r.ok?r.json():null).then(j
   if(!FILTERS.some(x=>x.id===S.filter))S.filter='none';LOOKS_VER++;S.gridsDirty=true;if(S.scr==='done'){buildFilterGrid();draw()}}).catch(()=>{});
 if(FREE){S.paid=true;
   againLabel=()=>t('again');liveLabel=()=>t('liveFree');
+  /* result screen: the bottom bar already has Save, IG Story and Shoot again, so the box under the looks keeps only Send to a friend and the Live video */
+  document.body.classList.add('free');
   {const _sp=syncPaid;syncPaid=function(){S.paid=true;_sp();$('#receipt').hidden=true}}
   {const _la=lockAgain;lockAgain=function(){const r=_la();S.paid=true;S.keptId=null;syncPaid();return r}}}
 /* ---------- boot ---------- */

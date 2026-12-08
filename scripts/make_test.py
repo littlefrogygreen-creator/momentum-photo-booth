@@ -38,7 +38,7 @@ afterLayout=function(){const seed=Math.floor(Math.random()*1000);S.photos=[];for
   S.sel=0;lockAgain();baseKey='';track('first_photo');show('done',{print:true})};
 $('#quickBtn').onclick=()=>afterLayout();
 '''.replace('__B64__',b64)
-banner='<div class="testbar">TEST PAGE · your demo photo is used as the shots · payments are simulated</div>\n'
+banner='<div class="testbar">TEST PAGE · your demo photo is used as the shots</div>\n'
 s=s.replace('<title>Momentum Booth</title>','<title>Momentum Booth Test</title>',1)
 s=s.replace('<header class="bar">',banner+'<header class="bar">',1)
 s=s.replace('@keyframes nudge{','.testbar{width:100%;background:#1D1D1B;color:#F6F6F2;font:600 12px var(--f-mono);text-align:center;padding:6px 10px;border-radius:8px;margin-bottom:8px}\n@keyframes nudge{',1)
