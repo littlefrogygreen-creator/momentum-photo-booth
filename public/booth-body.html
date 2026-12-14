@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Jost:wght@300;400;500&family=Work+Sans:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,700&family=Bricolage+Grotesque:wght@800&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Jost:wght@300;400;500&family=Work+Sans:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,700&family=Bricolage+Grotesque:wght@800&family=Space+Mono:wght@400;700&family=Fredoka:wght@600;700&display=swap">
 <style>
 /* Layout: one hand-drawn booth, entered screen by screen — door → frame machine → camera → print & decorate. Deliberately single (paper) look in both themes. */
 :root{
@@ -369,6 +369,41 @@ body.done-lock #doneStage #stage{max-height:calc(100svh - 330px)}
 .nudge{animation:nudge 1s ease-in-out 3}
 @media (prefers-reduced-motion:reduce){.nudge{animation:none}}
 @media (prefers-reduced-motion:reduce){.paper-out.printing .stage-holder,.cam .flash.go{animation:none}.enter{transition:none}}
+/* ---------- D1 doodle restyle (2026-12-15, owner-approved look): visual only — frames, features and step order unchanged ---------- */
+:root{--ink:#161616;--paper:#F7F3EA;--blue:#2F6FE0;--frog:#9BD36A;--f-logo:"Fredoka","Work Sans",var(--f-body)}
+body{background-image:radial-gradient(rgba(22,22,22,.09) .9px,transparent 1.1px);background-size:12px 12px}
+.sk::before{border-width:3.4px}
+.brand{font-family:var(--f-logo);font-weight:700;text-transform:lowercase;letter-spacing:.02em;color:var(--blue);-webkit-text-stroke:1px var(--ink);paint-order:stroke fill}
+.langbtn,.help{border-width:3px;background:var(--card)}
+/* door */
+.sign{border-radius:22px;position:relative}
+.sign::after{content:"";position:absolute;inset:-22px -26px;pointer-events:none;background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z' fill='%239BD36A'/%3E%3C/svg%3E") left 0 top 0/26px no-repeat,
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z' fill='%23161616'/%3E%3C/svg%3E") right 0 top 4px/18px no-repeat,
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z' fill='%23161616'/%3E%3C/svg%3E") right 2px bottom 0/20px no-repeat,
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -14 28 28'%3E%3Cpath d='M0 0a3 3 0 1 1 6 0a6 6 0 1 1 -12 0a9 9 0 1 1 18 0a12 12 0 1 1 -24 0' fill='none' stroke='%232F6FE0' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") left -6px bottom -8px/30px no-repeat}
+.sign-in{border:0;padding:4px 20px 8px}
+.sign-in b{font-family:var(--f-logo);font-weight:700;text-transform:lowercase;letter-spacing:.01em;padding-left:0;color:var(--blue);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;font-size:clamp(46px,12vw,72px);line-height:1.05}
+.sign-in small{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:3px 16px;font-size:11px;letter-spacing:.3em}
+.posts i{border-width:3px}
+.booth .roof{height:30px;border-bottom-width:3.4px;background:radial-gradient(circle at 50% 0,var(--blue) 0 15px,var(--ink) 15.5px 17.5px,transparent 18px) 0 0/68px 30px repeat-x,radial-gradient(circle at 50% 0,#fff 0 15px,var(--ink) 15.5px 17.5px,transparent 18px) 34px 0/68px 30px repeat-x}
+.col-l,.col-c{border-right-width:3.4px}
+.col-c{flex-direction:column;justify-content:flex-end;padding-bottom:28px}
+.doodle-win{position:absolute;left:0;right:0;top:4px;width:100%;height:calc(100% - 92px)}
+@media (max-width:640px){.col-c{min-height:min(420px,calc(100svh - 230px))}.booth{min-height:0}}
+@media (max-width:380px){.enter{font-size:15px;padding:8px 10px;gap:6px}.enter svg{width:20px}.sign::after{inset:-16px -8px;background-size:18px,14px,14px,22px}}
+.enter{background:var(--yellow);border-radius:14px;font-family:var(--f-logo);font-weight:700}
+.note{font-family:var(--f-hand)}
+.price{border-radius:50%}
+/* buttons and cards */
+.btn{border-width:3px;border-radius:14px}
+.btn.yel{box-shadow:0 3px 0 var(--ink)}
+.chip{border-radius:12px}
+/* frame + layout + shoot screens: blue awning on top of the machine */
+.screen{border-radius:16px;overflow:hidden;padding-top:38px}
+.screen::after{content:"";position:absolute;left:0;right:0;top:0;height:30px;border-bottom:3px solid var(--ink);background:radial-gradient(circle at 50% 0,var(--blue) 0 15px,var(--ink) 15.5px 17.5px,transparent 18px) 0 0/68px 30px repeat-x,radial-gradient(circle at 50% 0,#fff 0 15px,var(--ink) 15.5px 17.5px,transparent 18px) 34px 0/68px 30px repeat-x}
+.screen-in{border-radius:12px}
+.frame-name{font-family:var(--f-logo)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -396,14 +431,7 @@ body.done-lock #doneStage #stage{max-height:calc(100svh - 330px)}
       <p class="note hand"><svg viewBox="0 0 26 34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 32C22 22 20 12 9 5"/><path d="M4 9l5-4.5 5 3"/></svg><span id="noteTxt">sample<br>strips</span></p>
     </div>
     <div class="col-c">
-      <svg class="curtain" viewBox="0 0 200 420" preserveAspectRatio="none" fill="none" stroke="#1D1D1B" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-        <path d="M30 0C24 60 40 110 34 170S20 270 30 300"/>
-        <path d="M62 0C70 50 54 120 64 180S76 260 66 300"/>
-        <path d="M98 0C92 70 108 130 100 190S92 260 100 300"/>
-        <path d="M134 0C142 60 126 120 136 180S146 250 138 300"/>
-        <path d="M168 0C160 50 176 120 166 190S160 260 170 300"/>
-        <path d="M26 300C60 312 130 312 174 300"/>
-      </svg>
+      <svg class="doodle-win" viewBox="0 0 200 420" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><rect x="22" y="16" width="156" height="128" rx="64" fill="#F7F3EA" stroke="#161616" stroke-width="3.6"/><g transform="translate(76 80) scale(1.0)"><circle r="24" fill="#fff" stroke="#161616" stroke-width="3.2"/><path d="M-26 4 Q-28 -30 0 -30 Q28 -30 26 4 L22 4 Q20 -14 0 -16 Q-20 -14 -22 4Z" fill="#161616"/><circle cx="-9" cy="2" r="2.8" fill="#161616"/><circle cx="9" cy="2" r="2.8" fill="#161616"/><path d="M-7 11 Q0 17 7 11" fill="none" stroke="#161616" stroke-width="2.6" stroke-linecap="round"/><circle cx="-15" cy="9" r="3.5" fill="#2f6fe0" opacity=".45"/><circle cx="15" cy="9" r="3.5" fill="#2f6fe0" opacity=".45"/></g><g transform="translate(126 84) scale(0.9)"><circle r="24" fill="#fff" stroke="#161616" stroke-width="3.2"/><path d="M-25 -8 Q-24 -32 0 -32 Q24 -32 25 -8Z" fill="#2f6fe0" stroke="#161616" stroke-width="3"/><path d="M15 -10 L38 -8" stroke="#161616" stroke-width="4" stroke-linecap="round"/><circle cx="-9" cy="2" r="2.8" fill="#161616"/><circle cx="9" cy="2" r="2.8" fill="#161616"/><path d="M-7 11 Q0 17 7 11" fill="none" stroke="#161616" stroke-width="2.6" stroke-linecap="round"/><circle cx="-15" cy="9" r="3.5" fill="#2f6fe0" opacity=".45"/><circle cx="15" cy="9" r="3.5" fill="#2f6fe0" opacity=".45"/></g><path transform="translate(40 30) scale(0.7)" d="M0 -10 Q1.5 -1.5 10 0 Q1.5 1.5 0 10 Q-1.5 1.5 -10 0 Q-1.5 -1.5 0 -10Z" fill="#161616"/><path transform="translate(166 52) scale(0.6)" d="M0 -10 Q1.5 -1.5 10 0 Q1.5 1.5 0 10 Q-1.5 1.5 -10 0 Q-1.5 -1.5 0 -10Z" fill="#9bd36a"/><g transform="translate(100 268) scale(.78)"><ellipse cx="0" cy="40" rx="62" ry="46" fill="#9bd36a" stroke="#161616" stroke-width="4"/><circle cx="-30" cy="-2" r="20" fill="#9bd36a" stroke="#161616" stroke-width="4"/><circle cx="30" cy="-2" r="20" fill="#9bd36a" stroke="#161616" stroke-width="4"/><circle cx="-30" cy="-2" r="10" fill="#fff" stroke="#161616" stroke-width="3"/><circle cx="30" cy="-2" r="10" fill="#fff" stroke="#161616" stroke-width="3"/><circle cx="-27" cy="0" r="4.5" fill="#161616"/><circle cx="33" cy="0" r="4.5" fill="#161616"/><path d="M-24 38 Q0 58 24 38" fill="none" stroke="#161616" stroke-width="3.6" stroke-linecap="round"/><path d="M-56 70 Q-80 40 -70 18" fill="none" stroke="#161616" stroke-width="4" stroke-linecap="round"/><g transform="translate(-74 2) rotate(-15)"><rect x="-16" y="-12" width="32" height="24" rx="5" fill="#fff" stroke="#161616" stroke-width="3.4"/><circle r="7" fill="none" stroke="#161616" stroke-width="3.2"/><rect x="-11" y="-17" width="10" height="6" fill="#161616"/></g></g><path transform="translate(176 230) scale(0.7)" d="M0 -10 Q1.5 -1.5 10 0 Q1.5 1.5 0 10 Q-1.5 1.5 -10 0 Q-1.5 -1.5 0 -10Z" fill="#161616"/><path transform="translate(30 360)" d="M0 0 a3 3 0 1 1 6 0 a6 6 0 1 1 -12 0 a9 9 0 1 1 18 0 a12 12 0 1 1 -24 0" fill="none" stroke="#2f6fe0" stroke-width="2.6" stroke-linecap="round"/></svg>
       <button class="enter sk" id="enterBtn" type="button"><span data-i18n="enter">step inside</span>
         <svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11h15M11 4l7 7-7 7M22 2v18"/></svg>
       </button>
